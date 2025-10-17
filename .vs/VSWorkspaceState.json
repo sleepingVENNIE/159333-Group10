@@ -1,0 +1,16 @@
+{
+  "ExpandedNodes": [
+    "",
+    "\\AlumniPlatform",
+    "\\AlumniPlatform\\Models",
+    "\\AlumniPlatform\\Models\\user",
+    "\\AlumniPlatform\\Uploads",
+    "\\AlumniPlatform\\Views",
+    "\\AlumniPlatform\\Views\\Account",
+    "\\AlumniPlatform\\Views\\AlumniJobPostings",
+    "\\AlumniPlatform\\Views\\Home",
+    "\\AlumniPlatform\\Views\\Shared"
+  ],
+  "SelectedNode": "\\AlumniPlatform\\Views\\AlumniJobPostings\\Index.cshtml",
+  "PreviewInSolutionExplorer": false
+}

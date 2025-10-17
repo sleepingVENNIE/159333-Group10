@@ -1,0 +1,146 @@
+﻿@model AlumniPlatform.Models.Event
+@using System.Collections.Generic
+@{
+    ViewBag.Title = "Details";
+    bool isAdmin = ViewBag.IsAdmin != null ? (bool)ViewBag.IsAdmin : false;
+}
+
+<!DOCTYPE html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@Model.Title - Alumni Platform</title>
+    <link href="~/Content/events-style.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/event-details.css" rel="stylesheet" />
+    <style>
+        .btn-delete {
+            background-color: #dc3545;
+            color: white;
+        }
+
+            .btn-delete:hover {
+                background-color: #c82333;
+                transform: translateY(-3px);
+                box-shadow: 0 6px 15px rgba(220, 53, 69, 0.3);
+            }
+
+        /* Edit Button */
+        .btn-edit {
+            background-color: #3498db;
+            color: white;
+        }
+
+            .btn-edit:hover {
+                background-color: #2980b9;
+                transform: translateY(-3px);
+                box-shadow: 0 6px 15px rgba(52, 152, 219, 0.3);
+            }
+        /* Make description full length in Details page */
+        .event-detail-card.event-description,
+        .event-detail-card .event-description {
+            display: block !important;
+            overflow: visible !important;
+            -webkit-line-clamp: unset !important;
+            -webkit-box-orient: unset !important;
+            min-height: auto !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Top banner area -->
+    <div class="banner">
+        <div class="container">
+            <div class="banner-content text-center">
+                <h1 class="platform-name"><i class="fas fa-graduation-cap me-2"></i>Alumni Networking Platform</h1>
+                <p class="platform-tagline">Connect with alumni and create a better future together.</p>
+
+                <div class="row justify-content-center">
+                    <div class="col-lg-8">
+                        <h2 class="mb-4">Event Details</h2>
+                        <p class="lead mb-4">Check the event details and join the alumni's communication.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="event-detail-container">
+        <div class="event-header">
+            <div class="event-category">
+                <i class="fas fa-users"></i> @Model.Category
+            </div>
+            <h1 class="event-title">@Model.Title</h1>
+        </div>
+
+        <div class="event-detail-card">
+            <div class="event-info-grid">
+                <div class="event-info-item">
+                    <i class="fas fa-calendar-day"></i>
+                    <div class="event-info-text">
+                        <h4>Event Date</h4>
+                        <p>@Model.EventDate.ToString("yyyy/MM/dd | HH:mm")</p>
+                    </div>
+                </div>
+
+                <div class="event-info-item">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <div class="event-info-text">
+                        <h4>Location</h4>
+                        <p>@Model.Location</p>
+                    </div>
+                </div>
+
+                <div class="event-info-item">
+                    <i class="fas fa-user-friends"></i>
+                    <div class="event-info-text">
+                        <h4>Registered</h4>
+                        <p>@(Model.Registrations?.Count ?? 0) </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="event-description">
+                <h3><i class="fas fa-align-left"></i> Description</h3>
+                <p>@Model.Description</p>
+            </div>
+        </div>
+
+        <div class="event-actions">
+
+            <a href="javascript:void(0);" onclick="RegisterEvent()" class="btn btn-primary">
+                Register now
+            </a>
+
+            <a href="@Url.Action("Index")" class="btn btn-secondary">
+                <i class="fas fa-arrow-left me-2"></i> Return
+            </a>
+            @if (isAdmin)
+            {
+                <a href="@Url.Action("Delete", "Events", new { id = Model.Id })" class="btn btn-delete">
+                    <i class="fas fa-trash-alt me-2"></i> Delete event
+                </a>
+
+                <a href="@Url.Action("Edit", "Events", new { id = Model.Id })" class="btn btn-edit">
+                    <i class="fas fa-edit me-2"></i> Edit event
+                </a>
+            }
+
+        </div>
+    </div>
+
+    
+
+    <script>
+        function RegisterEvent() {
+            var rescount = '@Model.Registrations.Count';
+            var quata = '@Model.Quota';
+            if (parseInt(rescount) >= parseInt(quata)) {
+                alert('The number of applicants has reached the limit.');
+            return;
+        }
+        else {
+            window.location.href = '@Url.Action("Register", "Events", new { id = Model.Id })';
+        }
+    }
+    </script>
+</body>

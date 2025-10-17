@@ -1,0 +1,323 @@
+﻿/* Root variables */
+:root {
+    --primary-color: #2c3e50;
+    --secondary-color: #3498db;
+    --accent-color: #e74c3c;
+    --light-gray: #f8f9fa;
+    --dark-gray: #343a40;
+    --success-color: #28a745;
+    --warning-color: #ffc107;
+    --danger-color: #dc3545;
+    --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    --transition: all 0.3s ease;
+}
+
+/* Base reset */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Alumni list page specific styles */
+.alumni-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+.search-container {
+    background-color: white;
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    padding: 20px;
+    margin-bottom: 30px;
+}
+
+.search-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    align-items: end;
+}
+
+.form-group {
+    margin-bottom: 0;
+}
+
+.form-label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: var(--primary-color);
+}
+
+.form-control {
+    width: 100%;
+    padding: 12px 15px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 1rem;
+}
+
+.btn-search {
+    background-color: var(--secondary-color);
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+    .btn-search:hover {
+        background-color: #2980b9;
+        transform: translateY(-3px);
+        box-shadow: 0 6px 15px rgba(52, 152, 219, 0.3);
+    }
+
+.alumni-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 30px;
+}
+
+/* Alumni card */
+.alumni-card {
+    background-color: white;
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    height: 100%;
+}
+
+/* Cover area */
+.alumni-cover {
+    height: 100px;
+    background: linear-gradient(135deg, var(--primary-color), #283593);
+    position: relative;
+}
+
+/* Avatar styles */
+.alumni-avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    border: 3px solid white;
+    position: absolute;
+    top: 60px;
+    left: 50%;
+    transform: translateX(-50%);
+    object-fit: cover;
+    background-color: #f0f0f0;
+    z-index: 10;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+}
+
+/* Info area */
+.alumni-info {
+    padding: 45px 20px 10px;
+    text-align: center;
+    margin-top: 10px;
+}
+
+/* Hover effects */
+.alumni-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 25px rgba(0,0,0,0.15);
+}
+
+.alumni-name {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 5px;
+    color: var(--primary-color);
+}
+
+.alumni-position {
+    color: var(--secondary-color);
+    font-weight: 600;
+    margin-bottom: 15px;
+}
+
+.alumni-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    padding: 0 20px 20px;
+    margin-top: auto;
+}
+
+.btn-add-friend {
+    background-color: var(--success-color);
+    color: white;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    text-decoration: none;
+}
+
+    .btn-add-friend:hover {
+        background-color: #218838;
+        transform: translateY(-3px);
+    }
+
+.btn-view-profile {
+    background-color: var(--secondary-color);
+    color: white;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    text-decoration: none;
+}
+
+    .btn-view-profile:hover {
+        background-color: #2980b9;
+        transform: translateY(-3px);
+    }
+
+.no-alumni {
+    text-align: center;
+    padding: 40px;
+    background-color: white;
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    grid-column: 1 / -1;
+}
+
+    .no-alumni i {
+        font-size: 3rem;
+        color: #ddd;
+        margin-bottom: 20px;
+    }
+
+    .no-alumni p {
+        font-size: 1.2rem;
+        color: #666;
+    }
+
+/* Spotlight module */
+.spotlight-container {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    padding: 20px;
+    margin-bottom: 25px;
+}
+
+.spotlight-title {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--primary-color);
+    margin-bottom: 15px;
+    text-align: center;
+}
+
+.spotlight-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    min-height: 220px;
+    max-height: 220px;
+    overflow: hidden;
+    position: relative;
+}
+
+.spotlight-avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+}
+
+.spotlight-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    max-height: 215px;
+    min-height: 215px;
+}
+
+/* Bio area scrollable */
+.spotlight-bio {
+    flex: 1;
+    color: #555;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    overflow-y: auto;
+    padding-right: 8px;
+}
+
+/* Actions container */
+.spotlight-actions {
+    text-align: center;
+    margin-top: 10px;
+}
+
+/* Button styles */
+.btn-spotlight {
+    background-color: var(--secondary-color);
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    text-decoration: none;
+    font-weight: 600;
+    transition: var(--transition);
+    display: inline-block;
+}
+
+@media (max-width: 768px) {
+    .search-form {
+        grid-template-columns: 1fr;
+    }
+
+    .alumni-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .alumni-actions {
+        flex-direction: column;
+    }
+
+    .btn-add-friend, .btn-view-profile {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .alumni-item {
+        flex-direction: column;
+        text-align: center;
+        padding: 20px;
+    }
+
+    .alumni-avatar {
+        margin-right: 0;
+        margin-bottom: 15px;
+        align-self: center;
+    }
+}

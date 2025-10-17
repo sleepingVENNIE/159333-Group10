@@ -1,0 +1,552 @@
+﻿@*@model AlumniPlatform.Models.ChatGroup*@
+@using Microsoft.AspNet.Identity
+@using AlumniPlatform.Models
+@{
+    ViewBag.Title = "Create Group";
+    var alumniList = ViewBag.AlumniList as List<AlumniPlatform.Models.user.Alumni> ?? new List<AlumniPlatform.Models.user.Alumni>();
+    var studentList = ViewBag.StudentList as List<AlumniPlatform.Models.user.Student> ?? new List<AlumniPlatform.Models.user.Student>();
+    var currentUserId = User.Identity.IsAuthenticated ? User.Identity.GetUserId() : "";
+    var currentUserName = User.Identity.IsAuthenticated ? User.Identity.Name : "Tourist";
+}
+
+<!DOCTYPE html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Group - Alumni Social Platform</title>
+    <link href="~/Content/Contact-style.css" rel="stylesheet" />
+    <style>
+        /* Create group page specific styles */
+        .create-group-container {
+            max-width: 800px;
+            margin: 40px auto;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+        }
+
+        .create-group-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .create-group-title {
+            color: #2c3e50;
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .create-group-subtitle {
+            color: #7f8c8d;
+            font-size: 16px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+            .form-control:focus {
+                border-color: #3498db;
+                outline: none;
+                box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+            }
+
+        .btn-primary {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: background-color 0.3s;
+        }
+
+            .btn-primary:hover {
+                background-color: #2980b9;
+            }
+
+        .member-selection {
+            margin-top: 30px;
+        }
+
+        .member-list {
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 10px;
+        }
+
+        .member-item {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            transition: background-color 0.2s;
+        }
+
+            .member-item:hover {
+                background-color: #f8f9fa;
+            }
+
+            .member-item:last-child {
+                border-bottom: none;
+            }
+
+        .member-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            margin-right: 15px;
+            object-fit: cover;
+            border: 2px solid #e9ecef;
+        }
+
+        .member-info {
+            flex: 1;
+        }
+
+        .member-name {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 4px;
+        }
+
+        .member-position {
+            font-size: 14px;
+            color: #6c757d;
+        }
+
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+            margin-right: 15px;
+        }
+
+        .member-checkbox {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #3498db;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+            .back-link:hover {
+                text-decoration: underline;
+            }
+
+        .search-box {
+            margin-bottom: 15px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .no-members {
+            text-align: center;
+            padding: 20px;
+            color: #6c757d;
+        }
+
+        .mentor-badge {
+            background-color: #e74c3c;
+            color: white;
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            border-radius: 8px;
+            margin-left: 5px;
+        }
+
+        /* Category tabs styles */
+        .category-tabs {
+            display: flex;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .category-tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            background-color: #f8f9fa;
+            border: 1px solid #ddd;
+            border-bottom: none;
+            margin-right: 5px;
+            border-radius: 5px 5px 0 0;
+            transition: background-color 0.2s;
+        }
+
+            .category-tab.active {
+                background-color: white;
+                border-bottom: 1px solid white;
+                margin-bottom: -1px;
+                font-weight: 600;
+                color: #3498db;
+            }
+
+        .category-content {
+            display: none;
+        }
+
+            .category-content.active {
+                display: block;
+            }
+    </style>
+</head>
+<body>
+    <div class="create-group-container">
+        <div class="create-group-header">
+            <h1 class="create-group-title">Create New Group</h1>
+            <p class="create-group-subtitle">Choose a group name and add members</p>
+        </div>
+
+        @using (Html.BeginForm("CreateGroup", "Home", FormMethod.Post, new { @class = "create-group-form" }))
+        {
+            @Html.AntiForgeryToken()
+
+            <div class="form-group">
+                <label class="form-label" for="Name">Group Name</label>
+                <input type="text" class="form-control" id="Name" name="Name" placeholder="Enter group name" required="required">
+            </div>
+
+            <div class="member-selection">
+                <label class="form-label">Select Group Members</label>
+
+                <!-- Search box -->
+                <div class="search-box">
+                    <input type="text" class="search-input" placeholder="Search members..." id="member-search">
+                </div>
+
+                <!-- Category tabs -->
+                <div class="category-tabs">
+                    <div class="category-tab active" data-category="students">Students</div>
+                    <div class="category-tab" data-category="alumni">Alumni</div>
+                </div>
+
+                <!-- Student list -->
+                <div class="category-content active" id="students-content">
+                    <div class="member-list">
+                        <!-- Select all option -->
+                        <div class="member-item" id="select-all-students">
+                            <div class="checkbox-container">
+                                <input type="checkbox" id="select-all-students">
+                            </div>
+                            <div class="member-info">
+                                <div class="member-name">Select All Students</div>
+                            </div>
+                        </div>
+
+                        <!-- Student list -->
+                        @if (studentList.Any())
+                        {
+                            foreach (var student in studentList)
+                            {
+                                <div class="member-item" data-name="@student.Name" data-category="students">
+                                    <div class="checkbox-container">
+                                        <input type="checkbox" class="member-checkbox student-checkbox" name="selectedMembers" value="@student.Id">
+                                    </div>
+                                    <img src="@(string.IsNullOrEmpty(student.ProfilePictureUrl) ? Url.Content("~/Images/default-cover.jpg") : Url.Content(student.ProfilePictureUrl))"
+                                         alt="@student.Name" class="member-avatar">
+                                    <div class="member-info">
+                                        <div class="member-name">@student.Name</div>
+                                        <!-- Students only show name -->
+                                    </div>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <div class="no-members">
+                                <p>No students available</p>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- Alumni list -->
+                <div class="category-content" id="alumni-content">
+                    <div class="member-list">
+                        <!-- Select all option -->
+                        <div class="member-item" id="select-all-alumni">
+                            <div class="checkbox-container">
+                                <input type="checkbox" id="select-all-alumni">
+                            </div>
+                            <div class="member-info">
+                                <div class="member-name">Select All Alumni</div>
+                            </div>
+                        </div>
+
+                        <!-- Alumni list -->
+                        @if (alumniList.Any())
+                        {
+                            foreach (var alumni in alumniList)
+                            {
+                                <div class="member-item" data-name="@alumni.Name" data-category="alumni">
+                                    <div class="checkbox-container">
+                                        <input type="checkbox" class="member-checkbox alumni-checkbox" name="selectedMembers" value="@alumni.Id">
+                                    </div>
+                                    <img src="@(string.IsNullOrEmpty(alumni.ProfilePictureUrl) ? Url.Content("~/Images/default-cover.jpg") : Url.Content(alumni.ProfilePictureUrl))"
+                                         alt="@alumni.Name" class="member-avatar">
+                                    <div class="member-info">
+                                        <div class="member-name">
+                                            @alumni.Name
+                                            @if (alumni.IsMentor)
+                                            {
+                                                <span class="mentor-badge">Mentor</span>
+                                            }
+                                        </div>
+                                        <div class="member-position">
+                                            @(alumni.CurrentPosition ?? "No position available") |
+                                            @(alumni.CurrentCompany ?? "No company available")
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <div class="no-members">
+                                <p>No alumni available</p>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-plus-circle me-2"></i>Create
+            </button>
+        }
+
+        <a href="@Url.Action("Contact", "Home")" class="back-link">
+            &larr; Return
+        </a>
+    </div>
+    <script src="~/Scripts/jquery-3.7.0.min.js"></script>
+    <script src="~/Scripts/jquery.signalR-2.4.3.min.js"></script>
+    <script src="~/signalr/hubs"></script>
+    <script>
+        // 保留指定变量：jq替代$，chatHub绑定SignalR hub
+        var jq = $;
+        var chatHub = jq.connection.chatHub;
+
+        // 核心配置（绑定DOM初始值，使用jq替代$）
+        const chat = {
+            currentUserId: "@currentUserId",
+            currentUserName: "@currentUserName",
+            type: 'system',
+            privateId: "", // 私聊：字符串类型（用户ID）
+            groupId: "", // 群聊：数字类型（群ID）
+            loading: false,
+            currentGroupKey: "" // 群聊组名：如 "Group_123"
+        };
+
+
+        // 1. 页面加载完成初始化
+        jq(document).ready(() => {
+            connectSignalR();          // 连接SignalR
+
+        });
+        function connectSignalR() {
+
+            // 启动SignalR连接
+            jq.connection.hub.start().done(() => {
+                console.log("SignalR Connection successful");
+                // 初始有聊天对象时加载历史
+
+            }).fail(err => {
+                alert("Chat connection failed：" + err);
+                console.error("SignalR Connection failed：", err);
+            });
+            // 绑定核心交互事件
+
+
+
+        }
+
+
+        async function CreateGroup(url,formData) {
+
+            const joinBtn = event.currentTarget;
+            const originalText = joinBtn.innerText;
+            joinBtn.innerText = 'Creating...';
+            joinBtn.disabled = true;
+
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                // 4. Handle response
+                if (result.success) {
+
+                    const selectedMemberElements = result.memIds;
+                    debugger;
+                    selectedMemberElements.forEach(memid => {
+                       
+                        chatHub.server.inviteToJoinGroup(result.id, memid);
+                    });
+                    alert('Group created successfully!');
+                    window.location.href = `/Home/Contact?groupId=${result.id}`;
+                } else {
+                    alert('Creation failed: ' + result.message);
+                }
+
+
+
+            } catch (err) {
+
+                alert(`Network error: Unable to connect to server, please try again`);
+                console.error('Create group failed:', err);
+            } finally {
+                //Restore button state
+                joinBtn.innerText = originalText;
+                joinBtn.disabled = false;
+            }
+        }
+    </script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+
+            // Form validation
+
+            const form = document.querySelector('.create-group-form');
+            form.addEventListener('submit', async function (e) {
+                debugger;
+                e.preventDefault();
+                // 1. Frontend validation
+                const groupName = document.getElementById('Name').value.trim();
+                if (!groupName) {
+                    alert('Please enter a group name');
+                    return;
+                }
+
+                const selectedMemberElements = document.querySelectorAll('.member-checkbox:checked');
+                if (selectedMemberElements.length === 0) {
+                    showError('Please select at least one group member');
+                    return;
+                }
+                // 2. Prepare form data (critical fix: properly handle CSRF token and array parameters)
+                const formData = new FormData(); // Use FormData instead of URLSearchParams
+                // 2.1 Add CSRF token (retrieve from form, following ASP.NET requirements)
+                formData.append('__RequestVerificationToken', document.querySelector('input[name="__RequestVerificationToken"]').value);
+                // 2.2 Add group name
+                formData.append('Name', groupName);
+                // 2.3 Add member ID list (multiple parameters with same name, support backend List binding)
+                selectedMemberElements.forEach(checkbox => {
+                    formData.append('selectedMembers', checkbox.value);
+                });
+                try {
+                    CreateGroup(form.action,formData);
+
+                } catch (error) {
+                    alert('Network error: ' + error.message);
+                } finally {
+                    // 5. Restore button state
+                    // submitBtn.disabled = false;
+                    // submitBtn.innerHTML = '<i class="fas fa-plus-circle me-2"></i> Create Group';
+                }
+
+
+            });
+
+            // Category tab switching
+            const categoryTabs = document.querySelectorAll('.category-tab');
+            const categoryContents = document.querySelectorAll('.category-content');
+
+            categoryTabs.forEach(tab => {
+                tab.addEventListener('click', function () {
+                    const category = this.getAttribute('data-category');
+
+                    // Update tab state
+                    categoryTabs.forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+
+                    // Update content display
+                    categoryContents.forEach(content => content.classList.remove('active'));
+                    document.getElementById(`${category}-content`).classList.add('active');
+                });
+            });
+
+            // Select all/deselect all functionality - Students
+            document.getElementById('select-all-students').addEventListener('change', function (e) {
+                // Use e.target to get the checkbox element that triggered the event
+                const isChecked = e.target.checked;
+                const studentCheckboxes = document.querySelectorAll('.student-checkbox');
+
+                studentCheckboxes.forEach(checkbox => {
+                    checkbox.checked = isChecked;
+                });
+            });
+
+            // Select all/deselect all functionality - Alumni
+
+
+            document.getElementById('select-all-alumni').addEventListener('change', function (e) {
+                // Use e.target to get the checkbox element that triggered the event
+                const isChecked = e.target.checked;
+                const alumniCheckboxes = document.querySelectorAll('.alumni-checkbox');
+
+                alumniCheckboxes.forEach(checkbox => {
+                    checkbox.checked = isChecked;
+                });
+            });
+
+            // Search functionality
+            const searchInput = document.getElementById('member-search');
+
+            searchInput.addEventListener('input', function () {
+                const searchTerm = this.value.toLowerCase();
+                const activeCategory = document.querySelector('.category-tab.active').getAttribute('data-category');
+
+                // Search only in the active category
+                const memberItems = document.querySelectorAll(`.member-item[data-category="${activeCategory}"]`);
+
+                memberItems.forEach(item => {
+                    const memberName = item.getAttribute('data-name').toLowerCase();
+                    if (memberName.includes(searchTerm)) {
+                        item.style.display = 'flex';
+                    } else {
+                        item.style.display = 'none';
+                    }
+                });
+            });
+
+        });
+    </script>
+</body>

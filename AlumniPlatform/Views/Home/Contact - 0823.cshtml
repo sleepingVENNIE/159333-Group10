@@ -1,0 +1,130 @@
+﻿@{
+    ViewBag.Title = "Contact";
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Chat page</title>
+    <link rel="stylesheet" href="~/Content/Contact-style.css" />
+</head>
+
+<body>
+
+    <!-- 手机上切换联系人列表的按钮 -->
+    <!--<button id="toggle-contacts" class="toggle-contacts-btn">☰ 联系人</button>-->
+
+    <div class="chat-container">
+        <!-- Left contact person -->
+        <div class="contact-list">
+            <div class="contact-header">
+                <h2>Contact person</h2>
+                <button id="add-contact-btn">+</button>
+            </div>
+            <div class="contact-search-bar">
+                <input type="text" id="contact-search-input" placeholder="Search..." />
+            </div>
+            <ul id="contacts">
+                @if (ViewBag.ContactName != null)
+                {
+                    <li data-id="@ViewBag.ContactId" class="active">@ViewBag.ContactName</li>
+                }
+            </ul>
+        </div>
+
+        <!-- Right-side chat area -->
+        <div class="chat-area">
+            @*<div class="chat-header">
+                    <button id="toggle-contacts" class="toggle-contacts-btn">☰ Contact person</button>
+                    <h3 id="chat-with">Alice</h3>
+                </div>*@
+
+            <div class="chat-header">
+                <button id="toggle-contacts" class="toggle-contacts-btn">☰ Contact person</button>
+                <h3 id="chat-with">@ViewBag.ContactName</h3>
+            </div>
+
+            <div class="chat-messages" id="chat-messages">
+                @*<div class="message received">Hello！</div>
+                    <div class="message sent">Hi！</div>*@
+            </div>
+            <div class="chat-input">
+                <textarea id="message-input" placeholder="Enter the message..."></textarea>
+                <button id="send-btn">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Create Group Chat Popup Window -->
+    <div id="add-contact-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <h3>Add or create a new chat</h3>
+            <button id="add-student-contact">Find More Students</button>
+            <button id="add-alumni-contact">Find More Alumni</button>
+            <button id="add-single-contact">Add Group Chat</button>
+            <button id="create-group">Create a group chat</button>
+        </div>
+    </div>
+
+    <script src="~/Scripts/jquery-3.7.0.min.js"></script>
+    <script src="~/Scripts/jquery.signalR-2.4.3.min.js"></script>
+    <script src="~/Scripts/Contact-script.js"></script>
+    <script>
+        $(function () {
+            // 1. 创建 ChatHub 连接（注意：Hub 名称需与服务器端 [HubName] 一致）
+            var chatHub = $.connection.chatHub;
+
+            // 2. 定义接收服务器推送消息的方法（与服务器端 Clients 调用的方法名一致）
+            // 接收私聊消息
+            chatHub.client.receivePrivateMessage = function (message) {
+                // 处理消息（如添加到聊天界面）
+                var isOwn = message.isOwnMessage;
+                var messageHtml = `<div class="message ${isOwn ? 'own' : 'other'}">
+                            <span>${message.senderName}：</span>
+                            <span>${message.content}</span>
+                            <span class="time">${message.sentAt}</span>
+                          </div>`;
+                $('#chat-messages').append(messageHtml);
+            };
+
+            // 接收“正在输入”提示
+            chatHub.client.showTyping = function (senderId, senderName) {
+                $('#typing-tip').text(`${senderName} 正在输入...`);
+            };
+
+            // 3. 启动 SignalR 连接
+            $.connection.hub.start().done(function () {
+                console.log("已连接到 ChatHub");
+
+                // 4. 绑定页面事件（如发送消息按钮点击）
+                $('#send-btn').click(function () {
+                    var receiverId = $('#receiver-id').val();
+                    var content = $('#message-content').val();
+                    // 调用 ChatHub 的 SendPrivateMessage 方法发送消息
+                    chatHub.server.sendPrivateMessage(receiverId, content)
+                        .fail(function (error) {
+                            alert("发送失败：" + error);
+                        });
+                    // 清空输入框
+                    $('#message-content').val('');
+                });
+
+                // 5. 绑定“正在输入”事件
+                $('#message-content').on('input', function () {
+                    var receiverId = $('#receiver-id').val();
+                    // 调用 ChatHub 的 ShowTyping 方法（需服务器端定义）
+                    chatHub.server.showTyping(receiverId);
+                });
+            }).fail(function (error) {
+                console.error("连接 ChatHub 失败：" + error);
+            });
+        });
+
+
+
+
+    </script>
+</body>
+</html>

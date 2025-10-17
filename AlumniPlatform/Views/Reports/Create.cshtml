@@ -1,0 +1,280 @@
+﻿@{
+    ViewBag.Title = "Create Report";
+}
+
+<!-- HTML -->
+<div class="report-container">
+    <div class="report-card">
+        <div class="report-header">
+            <h3>Submit Reports</h3>
+        </div>
+        <div class="report-body">
+            <p class="report-intro">Please fill in the following information. We will process your report as soon as possible.</p>
+
+            <!-- 测试数据提示 -->
+            <div style="background: #f8f9fa; padding: 15px; border-radius: 5px; margin-bottom: 20px; border-left: 4px solid #007bff;">
+                <h4 style="margin: 0 0 10px 0; color: #2c3e50;">💡 Usage Instructions</h4>
+                <p style="margin: 5px 0; color: #555;">Please ensure that the input identification exists in the system:</p>
+                <ul style="margin: 5px 0; color: #555;">
+                    <li><strong>User report</strong>: Enter the username, ID or email of the registered user.</li>
+                    <li><strong>Event report</strong>: Enter the title or ID of the created activity</li>
+                    <li><strong>Job report</strong>: Enter the company name, position title or ID of the published position.</li>
+                </ul>
+            </div>
+
+            <!-- 错误信息显示 -->
+            @if (ViewBag.Error != null)
+            {
+                <div style="color: #d63384; margin-bottom: 20px; padding: 12px; background: #f8d7da; border: 1px solid #f5c6cb; border-radius: 6px;">
+                    <strong>❌ Error：</strong> @ViewBag.Error
+                </div>
+            }
+
+            <form id="reportForm" method="post" enctype="multipart/form-data" action="Create">
+                <!-- 举报对象类型 -->
+                <div class="form-group">
+                    <label for="targetType">Type of reported subject</label>
+                    <select id="targetType" name="targetType" required>
+                        <option value="">Choose...</option>
+                        <option value="user">User</option>
+                        <option value="post">Event</option>
+                        <option value="comment">Job</option>
+                    </select>
+                </div>
+
+                <!-- 举报对象标识 -->
+                <div class="form-group">
+                    <label for="targetId" id="targetIdLabel">Object Identifier</label>
+                    <input type="text" id="targetId" name="targetId" placeholder="Please select the type of report first." required disabled />
+                    <small id="targetIdHelp" class="form-help" style="display:none; color:#666; font-size:0.9rem; margin-top:5px;"></small>
+                </div>
+
+                <!-- 详情说明 -->
+                <div class="form-group">
+                    <label for="details">Detailed description</label>
+                    <textarea id="details" name="details" rows="4" placeholder="Please provide a detailed explanation of the reason for the report..."></textarea>
+                </div>
+
+                <!-- 按钮 -->
+                <div class="form-buttons">
+                    <button type="submit" class="btn btn-submit">Submit</button>
+                    <div>
+                        <button type="reset" class="btn btn-reset">Reset</button>
+                        <a href="@Url.Action("Index","Reports")" class="btn btn-back">Back to list</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- CSS -->
+<style>
+    body {
+        background-color: white;
+        color: black;
+        font-family: "Segoe UI", sans-serif;
+    }
+
+    .report-container {
+        max-width: 700px;
+        margin: 50px auto;
+        padding: 10px;
+    }
+
+    .report-card {
+        background-color: white;
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        border: 1px solid #2c3e50;
+        color: black;
+    }
+
+    .report-header {
+        background-color: #2c3e50;
+        padding: 15px;
+        border-radius: 10px 10px 0 0;
+        text-align: center;
+    }
+
+        .report-header h3 {
+            margin: 0;
+            color: #ffffff;
+        }
+
+    .report-intro {
+        color: grey;
+        margin-bottom: 20px;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #000000;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 6px;
+            border: 2px solid #2c3e50;
+            font-size: 1rem;
+            background-color: #ffffff;
+            color: #000000;
+            transition: all 0.3s ease;
+        }
+
+        .form-group select {
+            appearance: none;
+        }
+
+            .form-group input:focus,
+            .form-group select:focus,
+            .form-group textarea:focus {
+                border-color: #007bff;
+                box-shadow: 0 0 0 2px rgba(0,123,255,0.25);
+                outline: none;
+            }
+
+        .form-group input:disabled {
+            background-color: #f8f9fa;
+            border-color: #6c757d;
+            color: #6c757d;
+        }
+
+    .form-buttons {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 30px;
+    }
+
+    .btn {
+        padding: 10px 20px;
+        border-radius: 6px;
+        font-size: 1rem;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+    .btn-back {
+        background-color: #007bff;
+        color: #ffffff;
+        min-width: 120px;
+        text-decoration: none;
+        display: inline-block;
+        text-align: center;
+    }
+
+    .btn-reset {
+        background-color: #6c757d;
+        color: #ffffff;
+        margin-right: 10px;
+        margin-bottom: 10px;
+        min-width: 100px;
+    }
+
+    .btn-submit {
+        background-color: #2c3e50;
+        color: #ffffff;
+        min-width: 140px;
+        margin-right: 20px;
+        border: 1px solid #2c3e50;
+    }
+
+        .btn-submit:hover {
+            background-color: #1a252f;
+        }
+</style>
+
+<!-- JS -->
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const targetTypeSelect = document.getElementById('targetType');
+        const targetIdInput = document.getElementById('targetId');
+        const targetIdLabel = document.getElementById('targetIdLabel');
+        const targetIdHelp = document.getElementById('targetIdHelp');
+        const form = document.getElementById('reportForm');
+
+        // 举报类型变化时的处理
+        targetTypeSelect.addEventListener('change', function () {
+            const selectedType = this.value;
+
+            // 启用输入框
+            targetIdInput.disabled = false;
+            targetIdInput.placeholder = '';
+            targetIdHelp.style.display = 'block';
+
+            // 根据选择的类型更新提示信息
+            switch (selectedType) {
+                case 'user':
+                    targetIdLabel.textContent = 'User identification';
+                    targetIdInput.placeholder = 'Please enter your username, user ID or email address.';
+                    targetIdHelp.textContent = 'input their username, ID or email address.';
+                    break;
+                case 'post':
+                    targetIdLabel.textContent = 'Activity logo';
+                    targetIdInput.placeholder = 'You can enter the event title or event ID.';
+                    targetIdHelp.textContent = 'You can enter the event title or event ID.';
+                    break;
+                case 'comment':
+                    targetIdLabel.textContent = 'Job Application Information Identifier';
+                    targetIdInput.placeholder = 'Please enter the company name, position title or ID.';
+                    targetIdHelp.textContent = 'Please enter the company name, position title or ID.';
+                    break;
+                default:
+                    targetIdLabel.textContent = 'Object Identifier';
+                    targetIdInput.placeholder = 'Please select the type of report first.';
+                    targetIdInput.disabled = true;
+                    targetIdHelp.style.display = 'none';
+                    break;
+            }
+        });
+
+        // 表单提交验证
+        form.addEventListener('submit', function (e) {
+            const targetType = targetTypeSelect.value;
+            const targetId = targetIdInput.value.trim();
+
+            if (!targetType) {
+                e.preventDefault();
+                alert('Please select the type of the person to be reported!');
+                targetTypeSelect.focus();
+                return;
+            }
+
+            if (!targetId) {
+                e.preventDefault();
+                alert('Please enter the object identifier!');
+                targetIdInput.focus();
+                return;
+            }
+
+            // 显示提交提示
+            alert('Submitting the report. Please ensure that the entered identifier exists in the system...');
+        });
+
+        // 清空表单时的处理
+        form.addEventListener('reset', function () {
+            targetIdLabel.textContent = 'Object Identifier';
+            targetIdInput.placeholder = 'Please select the type of report first.';
+            targetIdInput.disabled = true;
+            targetIdInput.value = '';
+            targetIdHelp.style.display = 'none';
+        });
+    });
+</script>

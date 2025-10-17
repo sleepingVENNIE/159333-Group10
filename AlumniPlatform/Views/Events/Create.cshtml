@@ -1,0 +1,207 @@
+﻿@model AlumniPlatform.Models.Event
+
+@{
+    ViewBag.Title = "Create";
+}
+
+<!DOCTYPE html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Creat Event - Alumni Platform</title>
+    <link href="~/Content/events-style.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/event-details.css" rel="stylesheet" />
+
+    <style>
+            .create-container {
+                max-width: 800px;
+                margin: 0 auto 40px;
+                padding: 0 20px;
+            }
+
+            .create-card {
+                background-color: white;
+                border-radius: 12px;
+                box-shadow: var(--shadow);
+                padding: 30px;
+                margin-bottom: 30px;
+            }
+
+            .create-header {
+                text-align: center;
+                margin-bottom: 30px;
+            }
+
+            .create-title {
+                font-size: 2rem;
+                font-weight: 700;
+                color: var(--primary-color);
+                margin-bottom: 1rem;
+            }
+
+            .create-subtitle {
+                color: #666;
+                font-size: 1.1rem;
+                max-width: 600px;
+                margin: 0 auto;
+            }
+
+            .form-group {
+                margin-bottom: 25px;
+                position: relative;
+            }
+
+            .form-label {
+                display: block;
+                font-weight: 600;
+                margin-bottom: 8px;
+                color: var(--primary-color);
+                position: relative;
+            }
+
+            .form-label i {
+                margin-right: 10px;
+                width: 20px;
+                color: var(--secondary-color);
+            }
+
+            .form-control {
+                width: 100%;
+                padding: 12px 15px;
+                border: 1px solid #ddd;
+                border-radius: 8px;
+                font-size: 1rem;
+                transition: var(--transition);
+            }
+
+            .form-control:focus {
+                border-color: var(--secondary-color);
+                box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+                outline: none;
+            }
+
+            textarea.form-control {
+                min-height: 150px;
+                resize: vertical;
+            }
+
+            .form-actions {
+                display: flex;
+                justify-content: center;
+                gap: 15px;
+                margin-top: 30px;
+            }
+
+            .text-danger {
+                color: var(--accent-color);
+                font-size: 0.9rem;
+                margin-top: 5px;
+                display: block;
+            }
+
+            .file-upload {
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .file-upload input {
+                padding: 10px;
+                border: 1px dashed #ddd;
+                border-radius: 8px;
+            }
+
+            .file-hint {
+                color: #666;
+                font-size: 0.9rem;
+                margin-top: 5px;
+            }
+    </style>
+</head>
+<body>
+<!-- Top banner area -->
+    <div class="banner">
+        <div class="container">
+            <div class="banner-content text-center">
+                <h1 class="platform-name"><i class="fas fa-graduation-cap me-2"></i>Alumni Networking Platform</h1>
+                <p class="platform-tagline">Connect with alumni and create a better future together.</p>
+                <div class="row justify-content-center">
+                    <div class="col-lg-8">
+                        <h2 class="mb-4">Creat New Events</h2>
+                        <p class="lead mb-4">Organize wonderful alumni activities to encourage more alumni to participate.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="create-container">
+        <div class="create-card">
+            <div class="create-header">
+                <h1 class="create-title"><i class="fas fa-calendar-plus"></i> Creat event</h1>
+            </div>
+
+            <form action="/Events/Create" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+
+                <div class="form-group">
+                    <label class="form-label" for="Title"><i class="fas fa-heading"></i> Event Title</label>
+                    <input type="text" class="form-control" id="Title" name="Title" placeholder="Input title" required>
+                    <span class="text-danger">@Html.ValidationMessageFor(model => model.Title)</span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="EventDate"><i class="fas fa-calendar-day"></i> Event Date</label>
+                    <input type="datetime-local" class="form-control" id="EventDate" name="EventDate" required>
+                    <span class="text-danger">@Html.ValidationMessageFor(model => model.EventDate)</span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="Location"><i class="fas fa-map-marker-alt"></i> Location</label>
+                    <input type="text" class="form-control" id="Location" name="Location" placeholder="Input location">
+                    <span class="text-danger">@Html.ValidationMessageFor(model => model.Location)</span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="Quota"><i class="fas fa-users"></i> Quota</label>
+                    <input type="number" class="form-control" id="Quota" name="Quota" min="1" placeholder="Set the upper limit for the number of participants" required>
+                    <span class="text-danger">@Html.ValidationMessageFor(model => model.Quota)</span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="Description"><i class="fas fa-align-left"></i> Description</label>
+                    <textarea class="form-control" id="Description" name="Description" placeholder="Provide a detailed description of the event..." rows="5"></textarea>
+                    <span class="text-danger">@Html.ValidationMessageFor(model => model.Description)</span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="Category"><i class="fas fa-tag"></i> Category</label>
+                    <select class="form-control" id="Category" name="Category" required>
+                        <option value="">Please select the category </option>
+                        <option value="Alumni Gathering">Alumni Gathering</option>
+                        <option value="Social Activities">Social Activities</option>
+                        <option value="Workshop">Workshop</option>
+                    </select>
+                    <span class="text-danger">@Html.ValidationMessageFor(model => model.Category)</span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label"><i class="fas fa-image"></i> Upload Image</label>
+                    <div class="file-upload">
+                        <input type="file" name="imageFile" accept="image/*">
+                        <span class="file-hint">Support JPG and PNG formats, with file size not exceeding 5MB</span>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-plus-circle me-2"></i> Creat
+                    </button>
+                    <a href="@Url.Action("Index")" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-2"></i> Back to list
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>

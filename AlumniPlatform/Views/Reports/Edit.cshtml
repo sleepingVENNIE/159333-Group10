@@ -1,0 +1,210 @@
+﻿@model AlumniPlatform.Models.Report
+@using Microsoft.AspNet.Identity
+
+@{
+    ViewBag.Title = "Handle Report";
+    var currentUserId = User.Identity.GetUserId();
+    bool isAdmin = ViewBag.IsAdmin != null ? (bool)ViewBag.IsAdmin : false;
+}
+
+@if (!isAdmin)
+{
+    <div class="alert alert-danger mt-4">You do not have permission to access this page.</div>
+}
+else
+{
+    <div class="report-container">
+        <div class="report-card">
+            <div class="report-header">
+                <h3>Handle Report</h3>
+            </div>
+            <div class="report-body">
+                <p class="report-intro">The administrator can modify the reporting status and view the details of the report.</p>
+
+                <form id="editReportForm" method="post" asp-action="Edit" asp-controller="Reports">
+                    @* 保留 Id *@
+                    <input type="hidden" name="Id" value="@Model.Id" />
+
+                    <!-- 举报对象 -->
+                    <div class="form-group">
+                        <label>reported person</label>
+                        <input type="text" class="form-control" value="@(Model.ReportedUser?.UserName ?? Model.Reporter?.UserName ?? Model.ReporterId)" readonly />
+                    </div>
+
+                    <!-- 关联活动 -->
+                    <div class="form-group">
+                        <label>reported event</label>
+                        <input type="text" class="form-control" value="@(Model.Event?.Title ?? " -")" readonly />
+                    </div>
+
+                    <!-- 原因 -->
+                    <div class="form-group">
+                        <label>reported reason</label>
+                        <textarea class="form-control" rows="3" readonly>@Model.Reason</textarea>
+                    </div>
+
+                    <!-- 提交时间 -->
+                    <div class="form-group">
+                        <label>submitted time</label>
+                        <input type="text" class="form-control" value="@Model.ReportedDate.ToString("yyyy-MM-dd HH:mm")" readonly />
+                    </div>
+
+                    <!-- 审核状态 -->
+                    <div class="form-group">
+                        <label>Handle</label>
+                        <select class="form-control" name="IsReviewed">
+                            <option value="false" @(Model.IsReviewed ? "" : "selected")>Pending review</option>
+                            <option value="true" @(Model.IsReviewed ? "selected" : "")>Reviewed</option>
+                        </select>
+                    </div>
+
+                    <!-- 按钮 -->
+                    <div class="form-buttons">
+                        <button type="submit" class="btn btn-submit">Handle</button>
+                        <a href="@Url.Action("Index","Reports")" class="btn btn-back">Return</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- CSS -->
+<style>
+    body {
+        background-color: white;
+        color: black;
+        font-family: "Segoe UI", sans-serif;
+    }
+
+    .report-container {
+        max-width: 700px;
+        margin: 50px auto;
+        padding: 10px;
+    }
+
+    .report-card {
+        background-color: white;
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        border: 1px solid #2c3e50;
+        color: black;
+    }
+
+    .report-header {
+        background-color: #2c3e50;
+        padding: 15px;
+        border-radius: 10px 10px 0 0;
+        text-align: center;
+    }
+
+        .report-header h3 {
+            margin: 0;
+            color: #ffffff;
+        }
+
+    .report-intro {
+        color: grey;
+        margin-bottom: 20px;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #000000;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 6px;
+            border: 2px solid #2c3e50;
+            font-size: 1rem;
+            background-color: #ffffff;
+            color: #000000;
+            transition: all 0.3s ease;
+        }
+
+        .form-group select {
+            appearance: none;
+        }
+
+            .form-group input:focus,
+            .form-group select:focus,
+            .form-group textarea:focus {
+                border-color: #007bff;
+                box-shadow: 0 0 0 2px rgba(0,123,255,0.25);
+                outline: none;
+            }
+
+        .form-group input:disabled {
+            background-color: #f8f9fa;
+            border-color: #6c757d;
+            color: #6c757d;
+        }
+
+    .form-buttons {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 30px;
+    }
+
+    .btn {
+        padding: 10px 20px;
+        border-radius: 6px;
+        font-size: 1rem;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+    .btn-back {
+        background-color: #007bff;
+        color: #ffffff;
+        min-width: 120px;
+        text-decoration: none;
+        display: inline-block;
+        text-align: center;
+    }
+
+    .btn-reset {
+        background-color: #6c757d;
+        color: #ffffff;
+        margin-right: 10px;
+        margin-bottom: 10px;
+        min-width: 100px;
+    }
+
+    .btn-submit {
+        background-color: #2c3e50;
+        color: #ffffff;
+        min-width: 140px;
+        margin-right: 20px;
+        border: 1px solid #2c3e50;
+    }
+
+        .btn-submit:hover {
+            background-color: #1a252f;
+        }
+</style>
+
+<!-- JS -->
+<script>
+    //document.getElementById('editReportForm').addEventListener('submit', function (e) {
+    //    alert('修改已保存！');
+    //});
+</script>

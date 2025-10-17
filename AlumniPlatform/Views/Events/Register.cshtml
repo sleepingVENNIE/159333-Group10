@@ -1,0 +1,71 @@
+﻿@model AlumniPlatform.Models.EventRegistrationViewModel
+@{
+    ViewBag.Title = "Register for - " + Model.Title;
+}
+
+<!DOCTYPE html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - @Model.Title - Alumni Platform</title>
+    <link href="~/Content/events-style.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/event-details.css" rel="stylesheet" />
+    <link href="~/Content/enent-rg.css" rel="stylesheet" />
+</head>
+<body>
+    <!-- Top banner area -->
+    <div class="banner">
+        <div class="container">
+            <div class="banner-content text-center">
+                <h1 class="platform-name"><i class="fas fa-graduation-cap me-2"></i>Alumni Networking Platform</h1>
+                <p class="platform-tagline">Connect with alumni and create a better future together.</p>
+
+                <div class="row justify-content-center">
+                    <div class="col-lg-8">
+                        <h2 class="mb-4">Event Registration</h2>
+                        <p class="lead mb-4">Fill in the registration information and join the communication .</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="registration-container">
+        <div class="registration-header">
+            <h1 class="registration-title">Register for @Model.Title</h1>
+        </div>
+
+        <!-- Register form -->
+        <div class="registration-form">
+            <h3 class="form-section-title"><i class="fas fa-user-edit me-2"></i>Fill in the registration information</h3>
+
+            @using (Html.BeginForm("Register", "Events", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+                @Html.ValidationSummary(true, "", new { @class = "alert alert-danger" })
+
+                @Html.Hidden("EventId", Model.EventId)
+
+                <div class="form-group">
+                    <label for="name"><i class="fas fa-user me-1"></i> Name</label>
+                    <input type="text" id="name" name="name" class="form-control" value="@Model.Name" required placeholder="Please enter your full name.">
+                </div>
+
+                <div class="form-group">
+                    <label for="email"><i class="fas fa-envelope me-1"></i> Email</label>
+                    <input type="email" id="email" name="email" class="form-control" required value="@Model.Email" placeholder="Please enter your email address.">
+                </div>
+
+                <button type="submit" class="btn-submit">
+                    <i class="fas fa-check-circle"></i> Submit registration
+                </button>
+            }
+        </div>
+
+        <div class="action-links">
+            <a href="@Url.Action("Details", new { id = Model.EventId })" class="btn-back">
+                <i class="fas fa-arrow-left me-2"></i> Return
+            </a>
+        </div>
+    </div>
+</body>

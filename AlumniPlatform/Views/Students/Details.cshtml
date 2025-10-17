@@ -1,0 +1,131 @@
+﻿@model AlumniPlatform.Models.user.Student
+@using Microsoft.AspNet.Identity
+@using Microsoft.AspNet.Identity.EntityFramework
+@{
+    ViewBag.Title = "Profile";
+
+
+    var currentUserId = User.Identity.GetUserId();
+
+
+    bool isOwner = User.Identity.IsAuthenticated && User.Identity.GetUserId() == Model.Id;
+
+
+    bool hasPermission = isOwner;
+}
+
+<link rel="stylesheet" href="~/Content/details-style.css" />
+<script src="~/Scripts/details-script.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+
+<style>
+    /* Contact button style */
+    .btn-add-friend {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px; /* space between icon and text */
+        padding: 10px 20px;
+        background: linear-gradient(135deg, #4a90e2, #357abd); /* gradient blue */
+        color: #fff;
+        font-size: 15px;
+        font-weight: 600;
+        text-decoration: none;
+        border-radius: 25px; /* rounded button */
+        box-shadow: 0 3px 6px rgba(0, 0, 0, 0.2);
+        transition: all 0.3s ease;
+        margin-bottom: 15px; /* spacing below */
+    }
+
+        .btn-add-friend i {
+            font-size: 16px; /* icon size */
+        }
+
+        .btn-add-friend:hover {
+            background: linear-gradient(135deg, #5aa6ff, #4a90e2);
+            transform: translateY(-2px); /* slight lift on hover */
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.25);
+        }
+
+        .btn-add-friend:active {
+            transform: translateY(0); /* reset on click */
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+    /* Permission note style */
+    .permission-note {
+        background-color: #f8f9fa;
+        border-left: 4px solid #6c757d;
+        padding: 15px;
+        margin: 15px 0;
+        border-radius: 4px;
+        font-style: italic;
+        color: #6c757d;
+    }
+</style>
+
+<div class="profile-page">
+
+    <div class="cover-photo">
+        <img src="~/images/default-cover.jpg" alt="Cover Photo" />
+    </div>
+
+    <div class="profile-header">
+        <img class="profile-picture"
+             src="@(!string.IsNullOrEmpty(Model.ProfilePictureUrl)
+        ? Url.Content(Model.ProfilePictureUrl)
+        : Url.Content("~/Images/default-cover.jpg"))"
+             alt="@Model.Name" />
+        <h1>@Model.Name</h1>
+        <p class="bio">@Model.Bio</p>
+        <p class="location">@Model.Location</p>
+        @*<p class="university">@Model.Universitycampus?.Name</p>*@
+    </div>
+
+
+    <div class="section">
+        <h2>Contact</h2>
+
+        <ul>
+            <li><strong>Email:</strong> @Model.Email</li>
+            <li><strong>Tel:</strong> @Model.Phone</li>
+        </ul>
+    </div>
+
+    <div class="section">
+        <h2>Academics and Interests</h2>
+        <ul>
+            <li><strong>ID:</strong> @Model.StudentID</li>
+            <li><strong>Major:</strong> @Model.Major</li>
+            <li><strong>Graduation year:</strong> @Model.GraduationYear</li>
+            <li><strong>Interests:</strong> @Model.AcademicInterests</li>
+            <li><strong>Career Goals:</strong> @Model.CareerGoals</li>
+        </ul>
+    </div>
+
+    @if (hasPermission)
+    {
+        <div class="section private-info">
+            <h2>Safety Information</h2>
+            <ul>
+                <li><strong>EmailConfirmed:</strong> @Model.EmailConfirmed</li>
+
+                <li><strong>LockoutEnabled:</strong> @Model.LockoutEnabled</li>
+
+                <li><strong>UserName:</strong> @Model.UserName</li>
+            </ul>
+        </div>
+    }
+    else
+    {
+        <div class="permission-note">
+            <i class="fas fa-lock"></i> The security information is only accessible to the user and the administrator.
+        </div>
+    }
+
+    @if (hasPermission)
+    {
+        <div class="actions">
+            @Html.ActionLink("Edit", "Edit", new { id = Model.Id }, new { @class = "btn-edit" })
+        </div>
+    }
+</div>

@@ -1,0 +1,221 @@
+﻿@model IEnumerable<AlumniPlatform.Models.user.Alumni>
+@{
+    ViewBag.Title = "Alumni Directory";
+
+}
+
+<!DOCTYPE html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alumni Directory - Alumni Social Platform</title>
+    <link href="~/Content/events-style.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/event-details.css" rel="stylesheet" />
+    <link href="~/Content/Alumni-index.css" rel="stylesheet" />
+    <style>
+        /* Mentor badge style */
+        .mentor-badge {
+            background-color: #e74c3c;
+            color: white;
+            font-size: 0.8rem;
+            padding: 2px 8px;
+            border-radius: 10px;
+            margin-left: 5px;
+            vertical-align: middle;
+        }
+
+        /* Search form style optimization */
+        .search-form {
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top banner area -->
+    <div class="banner">
+        <div class="container">
+            <div class="banner-content text-center">
+                <h1 class="platform-name">
+                    <i class="fas fa-graduation-cap me-2"></i>Alumni Networking Platform
+                </h1>
+                <p class="platform-tagline">Connect with alumni and create a better future together.</p>
+
+                <div class="row justify-content-center">
+                    <div class="col-lg-8">
+                        <h2 class="mb-4">Alumni Directory</h2>
+                        <p class="lead mb-4">Explore alumni network and build valuable professional relationships.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="alumni-container">
+        <!-- Alumni Spotlight -->
+        <div class="spotlight-container">
+            <h2 class="spotlight-title">Spot Lights</h2>
+
+            @{
+                var spotlightCandidates = Model
+                    .Where(a => !string.IsNullOrEmpty(a.Bio))  // Only take those with Bio
+                    .ToList();
+
+                var randomAlumni = spotlightCandidates
+                    .OrderBy(x => Guid.NewGuid())
+                    .FirstOrDefault();
+            }
+            @if (randomAlumni != null)
+            {
+                <div class="spotlight-card">
+                    <img class="spotlight-avatar"
+                         src="@(string.IsNullOrEmpty(randomAlumni.ProfilePictureUrl) ? Url.Content("~/Images/default-cover.jpg") : Url.Content(randomAlumni.ProfilePictureUrl))"
+                         alt="@randomAlumni.Name" />
+
+                    <div class="spotlight-info">
+                        <h3>@randomAlumni.Name</h3>
+                        <p class="spotlight-bio">
+                            @(!string.IsNullOrEmpty(randomAlumni.Bio) ? randomAlumni.Bio : "This alumni has not provided a bio yet.")
+                        </p>
+
+                    </div>
+                </div>
+            }
+
+            else
+            {
+                <p>No alumni success stories available for display</p>
+            }
+            <!-- Centered button -->
+            <div class="spotlight-actions">
+                <a href="@Url.Action("Spotlight", "Alumni")" class="btn-spotlight">
+                    View more success stories
+                </a>
+            </div>
+        </div>
+
+        <!-- Search and filter area -->
+        <div class="search-container">
+            @using (Html.BeginForm("Index", "Alumni", FormMethod.Get))
+            {
+                <div class="search-form">
+                    <!-- Basic search -->
+                    <div class="form-group">
+                        <label class="form-label">Search Alumni</label>
+                        <input type="text" class="form-control" name="searchString" placeholder="Enter name, company or skills" value="@ViewBag.CurrentSearch">
+                    </div>
+
+                    <!-- Skills search - changed to dropdown -->
+                    <div class="form-group">
+                        <label class="form-label">Professional Skills</label>
+                        @Html.DropDownList("skillFilter", ViewBag.SkillList as SelectList, "All Skills", new { @class = "form-control" })
+                    </div>
+
+                    <!-- Location search - changed to dropdown -->
+                    <div class="form-group">
+                        <label class="form-label">Location</label>
+                        @Html.DropDownList("locationFilter", ViewBag.LocationList as SelectList, "All Locations", new { @class = "form-control" })
+                    </div>
+
+                    <!-- Industry filter -->
+                    <div class="form-group">
+                        <label class="form-label">Industry</label>
+                        @Html.DropDownList("industryFilter", ViewBag.IndustryList as SelectList, "All Industries", new { @class = "form-control" })
+                    </div>
+
+                    <!-- Graduation year filter -->
+                    <div class="form-group">
+                        <label class="form-label">Graduation Year</label>
+                        @Html.DropDownList("graduationYear", ViewBag.GraduationYears as SelectList, "All Years", new { @class = "form-control" })
+                    </div>
+
+                    <!-- Mentor filter - fixed selection status -->
+                    <div class="form-group">
+                        <label class="form-label">Mentor Filter</label>
+                        <select class="form-control" name="mentorFilter">
+                            <option value="">All Alumni</option>
+                            <option value="true" @(ViewBag.CurrentMentorFilter == "true" ? "selected" : "")>Mentors Only</option>
+                            <option value="false" @(ViewBag.CurrentMentorFilter == "false" ? "selected" : "")>Non-Mentors</option>
+                        </select>
+                    </div>
+
+                    <!-- Search button -->
+                    <div class="form-group">
+                        <button type="submit" class="btn-search">
+                            <i class="fas fa-search"></i> Search Alumni
+                        </button>
+                    </div>
+
+                    <!-- Reset button -->
+                    <div class="form-group">
+                        <a href="@Url.Action("Index")" class="btn btn-secondary" style="display: block; text-align: center; padding: 12px 20px;">
+                            <i class="fas fa-sync"></i> Reset Filters
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 结果显示 -->
+                <div class="search-results-info">
+                    <p class="text-muted">
+                        Found <strong>@ViewBag.ResultCount</strong> alumni matching your criteria
+                    </p>
+                </div>
+            }
+        </div>
+
+        <!-- Alumni card grid -->
+        <div class="alumni-grid">
+            @if (Model.Any())
+            {
+                foreach (var alumni in Model)
+                {
+                    <div class="alumni-card">
+                        <!-- Cover area -->
+                        <div class="alumni-cover"></div>
+
+                        <!-- Avatar area - fixed default avatar display -->
+                        <img class="alumni-avatar"
+                             src="@(string.IsNullOrEmpty(alumni.ProfilePictureUrl) ? Url.Content("~/Images/default-cover.jpg") : Url.Content(alumni.ProfilePictureUrl))"
+                             alt="@alumni.Name">
+
+                        <!-- Information area - only display position and mentor info -->
+                        <div class="alumni-info">
+                            <h3 class="alumni-name">
+                                @alumni.Name
+                                @if (alumni.IsMentor)
+                                {
+                                    <span class="mentor-badge">Mentor</span>
+                                }
+                            </h3>
+                            <p class="alumni-position">
+                                <i class="fas fa-briefcase"></i>
+                                @(alumni.CurrentPosition ?? "No position information")
+                            </p>
+                        </div>
+
+                        <!-- Action buttons -->
+                        <div class="alumni-actions">
+                            @*<button class="btn-add-friend">
+                                <i class="fas fa-user-plus"></i> Send Message
+                                </button>*@
+                            <a href="@Url.Action("Contact", "Home", new { userId= alumni.Id})"
+                               class="btn-add-friend">
+                                <i class="fas fa-user-plus"></i> Send Message
+                            </a>
+                            <a href="@Url.Action("Details", "Alumni", new { id = alumni.Id })" class="btn-view-profile">
+                                <i class="fas fa-user-circle"></i> View Details
+                            </a>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="no-alumni">
+                    <i class="fas fa-user-friends"></i>
+                    <h3>No matching alumni found</h3>
+                    <p>Please try other search criteria or filters</p>
+                </div>
+            }
+        </div>
+    </div>
+</body>

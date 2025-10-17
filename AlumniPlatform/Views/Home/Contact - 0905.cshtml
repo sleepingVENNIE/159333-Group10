@@ -1,0 +1,461 @@
+﻿@using Microsoft.AspNet.Identity
+@using AlumniPlatform.Models
+@{
+    ViewBag.Title = "Contact";
+
+    // 当前登录用户
+    var currentUserId = User.Identity.IsAuthenticated ? User.Identity.GetUserId() : "";
+    var currentUserName = User.Identity.IsAuthenticated ? User.Identity.Name : "游客";
+
+    // 接收者信息（从控制器/路由传来）
+    var receiverIdObj = ViewBag.ContactId;
+    var receiverNameObj = ViewBag.ContactName;
+
+    var receiverId = receiverIdObj == null ? "" : receiverIdObj.ToString();
+    var receiverName = receiverNameObj == null ? "" : receiverNameObj.ToString();
+    if (string.IsNullOrWhiteSpace(receiverName)) { receiverName = "未选择联系人"; }
+    var HisContact = ViewBag.HisContact as List<ApplicationUser>;
+    var HisGroup = ViewBag.HisGroup as List<ChatGroup>;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewBag.Title - 聊天页面</title>
+    <link rel="stylesheet" href="~/Content/Contact-style.css" />
+</head>
+
+<body>
+    <div class="chat-container">
+        <!-- 左侧联系人列表 -->
+        <div class="contact-list">
+            <div class="contact-header">
+                <h2>联系人</h2>
+                <button id="add-contact-btn">+</button>
+            </div>
+            <div class="contact-search-bar">
+                <input type="text" id="contact-search-input" placeholder="搜索联系人..." />
+            </div>
+            <ul id="contacts">
+                @if (!string.IsNullOrEmpty(receiverId))
+                {
+
+                    <li data-id="@receiverId" data-name="@receiverName" class="active">@receiverName</li>
+                    if (HisContact != null && HisContact.Count > 0)
+                    {
+                        foreach (var item in HisContact)
+                        {
+                            <li data-id="@item.Id" data-name="@item.Name" class="active">@item.Name</li>
+                        }
+                    }
+                    if (HisGroup != null && HisGroup.Count > 0)
+                    {
+                        foreach (var item in HisGroup)
+                        {
+                            <li data-id="@item.Id" data-name="@item.Name" data-type="group">群聊- @item.Name</li>
+                        }
+
+                    }
+
+
+                }
+            </ul>
+        </div>
+
+        <!-- 右侧聊天区域 -->
+        <div class="chat-area">
+            <div class="chat-header">
+                <button id="toggle-contacts" class="toggle-contacts-btn">☰ 联系人</button>
+                <h3 id="chat-with">@receiverName</h3>
+                <!-- 群聊才显示 -->
+                <button id="group-settings-btn" class="hidden">⚙️</button>
+            </div>
+
+            <!-- 聊天消息区 -->
+            <div class="chat-messages" id="chat-messages">
+                <div id="typing-tip"></div>
+            </div>
+
+            <!-- 输入区 -->
+            <div class="chat-input">
+                <!-- 用隐藏域把接收者ID传给前端 -->
+                <input type="hidden" id="receiver-id" value="@receiverId" />
+                <textarea id="message-input" placeholder="输入消息..."></textarea>
+                <button id="send-btn">发送</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 添加/创建群聊弹窗 -->
+    <div id="add-contact-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <h3>添加或创建聊天</h3>
+            <button id="add-student-contact" onclick="window.location.href='@Url.Action("Index", "Students")'">查找学生</button>
+            <button id="add-alumni-contact" onclick="window.location.href='@Url.Action("Index", "Alumni")'">查找校友</button>
+            <button id="add-single-contact" onclick="window.location.href='@Url.Action("JoinGroup", "Home")'">加入群聊</button>
+            <button id="create-group" onclick="window.location.href='@Url.Action("CreateGroup", "Home")'">创建群聊</button>
+        </div>
+    </div>
+
+    <!-- 群聊设置弹窗 -->
+    <div id="group-settings-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-group-btn">&times;</span>
+            <h3>群聊设置</h3>
+
+            <label>修改群聊名称</label>
+            <input type="text" id="new-group-name" />
+            <button id="rename-group-btn">保存</button>
+
+            <hr />
+
+            <label>添加成员</label>
+            <input type="text" id="new-member-id" placeholder="输入用户ID" />
+            <button id="add-member-btn">添加</button>
+
+            <hr />
+
+            <label>群成员</label>
+            <ul id="member-list"></ul>
+        </div>
+    </div>
+
+    <!-- 引入必要脚本 -->
+
+    <script src="~/Scripts/jquery-3.7.0.min.js"></script>
+
+    <script src="~/Scripts/jquery.signalR-2.4.3.min.js"></script>
+
+    <!-- 引入 SignalR 自动生成的 hubs 脚本（必须在自定义JS前） -->
+    <script src="~/signalr/hubs"></script>
+    <script>
+const chatConfig = {
+    currentUserId: "@currentUserId",
+    currentUserName: "@currentUserName",
+    receiverId: "@receiverId",
+    receiverName: "@receiverName",
+    groupId: "",
+    chatType: "private"
+};
+
+// 全局消息渲染函数
+function appendMessage(type, text, senderName) {
+    const wrapper = document.createElement("div");
+    wrapper.classList.add("message-wrapper", type);
+
+    const nameEl = document.createElement("div");
+    nameEl.classList.add("message-name");
+    nameEl.textContent = senderName || "我";
+
+    const bubbleEl = document.createElement("div");
+    bubbleEl.classList.add("message-text");
+    bubbleEl.textContent = text;
+
+    // 新增时间戳
+    const timeEl = document.createElement("div");
+    timeEl.classList.add("message-time");
+    const now = new Date();
+    const hours = now.getHours().toString().padStart(2, '0');
+    const minutes = now.getMinutes().toString().padStart(2, '0');
+    timeEl.textContent = `${hours}:${minutes}`;
+
+    wrapper.appendChild(nameEl);
+    wrapper.appendChild(bubbleEl);
+    wrapper.appendChild(timeEl);
+
+    const chatMessages = document.getElementById("chat-messages");
+    chatMessages.appendChild(wrapper);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+// 验证登录状态
+if (!chatConfig.currentUserId) {
+    alert("请先登录再使用聊天功能！");
+}
+
+if (!chatConfig.receiverId) {
+    $('#chat-with').text("未选择联系人");
+    $('#send-btn').prop('disabled', true);
+}
+
+var jq = $;
+var chatHub = jq.connection.chatHub;
+
+// 接收私聊消息
+chatHub.client.receivePrivateMessage = function (message) {
+    $('#typing-tip').hide();
+    const messageType = message.IsOwnMessage ? "sent" : "received";
+    const SenderName = message.IsOwnMessage ? "我" : message.SenderName;
+    appendMessage(messageType, message.Content, SenderName);
+};
+
+// 显示对方正在输入
+chatHub.client.showTyping = function (SenderName) {
+    const tip = $('#typing-tip');
+    tip.text(`${SenderName} 正在输入...`).show();
+    setTimeout(() => tip.hide(), 3000);
+};
+
+chatHub.client.showError = function (errorMsg) {
+    alert("错误：" + errorMsg);
+};
+
+// 启动 SignalR
+jq.connection.hub.start().done(function () {
+    console.log("已连接到 ChatHub，连接ID：" + jq.connection.hub.id);
+
+    loadPrivateHistory();
+
+    $('#send-btn').click(sendMessage);
+
+    $('#message-input').keydown(function (e) {
+        if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault();
+            sendMessage();
+        }
+    });
+
+    // 输入框“正在输入”提示
+    let typingTimer = null;
+    $('#message-input').on('input', function () {
+        const content = $(this).val().trim();
+        if (content) {
+            clearTimeout(typingTimer);
+            typingTimer = setTimeout(() => {
+                chatHub.server.showTyping(chatConfig.receiverId, chatConfig.currentUserName)
+                    .fail(err => console.error("发送正在输入失败：", err));
+            }, 1000);
+        }
+    });
+}).fail(function (error) {
+    console.error("连接 ChatHub 失败：" + error);
+    alert("实时聊天连接失败，请刷新页面重试！");
+});
+
+// 发送消息
+function sendMessage() {
+    const content = $('#message-input').val().trim();
+    if (!content) return;
+
+    if (chatConfig.chatType === "private") {
+        chatHub.server.sendPrivateMessage(chatConfig.receiverId, content);
+    } else if (chatConfig.chatType === "group") {
+        chatHub.server.sendGroupMessage(chatConfig.groupId, content);
+    }
+
+    $('#message-input').val('');
+}
+
+// 加载历史消息
+function loadPrivateHistory() {
+    $.ajax({
+        url: "/api/chat/private/" + chatConfig.receiverId + "?page=1&pageSize=50",
+        type: "GET",
+        success: function (messages) {
+            if (messages && messages.length > 0) {
+                messages.forEach(msg => {
+                    const messageType = msg.IsOwnMessage ? "sent" : "received";
+                    const SenderName = msg.IsOwnMessage ? "我" : msg.SenderName;
+                    appendMessage(messageType, msg.Content, SenderName);
+                });
+            }
+        },
+        error: function (xhr) {
+            console.error("加载历史消息失败：" + xhr.responseText);
+        }
+    });
+}
+
+// 弹窗控制
+$('#add-contact-btn').click(function () {
+    $('#add-contact-modal').addClass('open');
+});
+$('.close-btn').click(function () {
+    $('#add-contact-modal').removeClass('open');
+});
+$(window).click(function (e) {
+    if (e.target === $('#add-contact-modal')[0]) {
+        $('#add-contact-modal').removeClass('open');
+    }
+});
+
+// 输入框自适应高度 & 消息区滚动
+$(document).ready(function () {
+    const messageInput = document.getElementById('message-input');
+    const maxHeight = 120;
+    messageInput.style.overflowY = 'hidden';
+
+    messageInput.addEventListener('input', function () {
+        this.style.height = 'auto';
+        if (this.scrollHeight <= maxHeight) {
+            this.style.height = this.scrollHeight + 'px';
+            this.style.overflowY = 'hidden';
+        } else {
+            this.style.height = maxHeight + 'px';
+            this.style.overflowY = 'auto';
+        }
+    });
+
+    const chatMessages = document.getElementById('chat-messages');
+    chatMessages.style.overflowY = 'auto';
+    chatMessages.style.maxHeight = 'calc(100vh - 150px)';
+});
+
+// 侧边栏逻辑
+$(document).ready(function () {
+    const $contactList = $('.contact-list');
+    const $toggleBtn = $('#toggle-contacts');
+
+    // ☰ 按钮切换侧边栏
+    $toggleBtn.click(function (e) {
+        e.stopPropagation();
+        $contactList.toggleClass('show');
+    });
+
+    // 点击联系人切换聊天
+    $('#contacts').on('click', 'li', function (e) {
+        e.stopPropagation();
+        $('#contacts li').removeClass('active');
+        $(this).addClass('active');
+
+        const name = $(this).data('name');
+        const id = $(this).data('id');
+        const type = $(this).data('type'); // private / group
+
+        $('#chat-with').text(name);
+        $('#receiver-id').val(id);
+
+        chatConfig.receiverId = (type === "private") ? id : "";
+        chatConfig.groupId = (type === "group") ? id : "";
+        chatConfig.receiverName = name;
+        chatConfig.chatType = type;
+
+        // 切换 ⚙️ 是否显示
+        if (type === "group") {
+            $("#group-settings-btn").removeClass("hidden");
+        } else {
+            $("#group-settings-btn").addClass("hidden");
+        }
+
+        loadHistory();
+    });
+
+    // 点击空白收回侧边栏
+    $(document).click(function (e) {
+        if ($(window).width() <= 768) {
+            if (!$(e.target).closest('.contact-list, #toggle-contacts').length) {
+                $contactList.removeClass('show');
+            }
+        }
+    });
+
+    // 阻止侧边栏内部冒泡
+    $contactList.click(function (e) {
+        e.stopPropagation();
+    });
+});
+
+// ⚙️ 打开群聊设置
+$("#group-settings-btn").click(() => {
+    $("#group-settings-modal").addClass("open");
+});
+
+// 关闭群聊设置
+$(".close-group-btn").click(() => {
+    $("#group-settings-modal").removeClass("open");
+});
+
+// 修改群聊名称
+$("#rename-group-btn").click(async () => {
+    const newName = $("#new-group-name").val().trim();
+    if (!newName) return alert("请输入群聊名称");
+
+    await fetch(`/api/chat/group/${chatConfig.groupId}/rename`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: newName })
+    });
+
+    $("#chat-with").text(newName);
+    alert("群聊名称已修改");
+});
+
+// 添加成员
+$("#add-member-btn").click(async () => {
+    const memberId = $("#new-member-id").val().trim();
+    if (!memberId) return alert("请输入用户ID");
+
+    await fetch(`/api/chat/group/${chatConfig.groupId}/addMember`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId: memberId })
+    });
+
+    alert("已添加成员");
+    loadGroupMembers();
+});
+
+// 加载成员列表
+async function loadGroupMembers() {
+    const res = await fetch(`/api/chat/group/${chatConfig.groupId}/members`);
+    const members = await res.json();
+    const list = $("#member-list");
+    list.empty();
+    members.forEach(m => {
+        const li = $(`<li>${m.UserName} <button data-id="${m.Id}">❌</button></li>`);
+        li.find("button").click(() => removeMember(m.Id));
+        list.append(li);
+    });
+}
+
+async function removeMember(userId) {
+    await fetch(`/api/chat/group/${chatConfig.groupId}/removeMember`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId })
+    });
+    alert("已移除成员");
+    loadGroupMembers();
+}
+
+// 根据类型加载历史消息
+function loadHistory() {
+    let url = "";
+    if (chatConfig.chatType === "private") {
+        url = `/api/chat/private/${chatConfig.receiverId}?page=1&pageSize=50`;
+    } else if (chatConfig.chatType === "group") {
+        url = `/api/chat/group/${chatConfig.groupId}?page=1&pageSize=50`;
+    } else {
+        return;
+    }
+
+    $.get(url, function (messages) {
+        $("#chat-messages").empty();
+        messages.forEach(msg => {
+            const messageType = msg.IsOwnMessage ? "sent" : "received";
+            const senderName = msg.IsOwnMessage ? "我" : msg.SenderName;
+            appendMessage(messageType, msg.Content, senderName);
+        });
+    });
+        }
+
+        const searchInput = document.getElementById("contact-search-input");
+        searchInput.addEventListener("input", function () {
+            const query = this.value.toLowerCase();
+            document.querySelectorAll("#contacts li").forEach(item => {
+                const name = item.textContent.toLowerCase();
+                item.style.display = name.includes(query) ? "" : "none";
+            });
+        });
+    </script>
+
+
+
+    @*<script src="~/Scripts/Contact-script.js?v=1"></script>*@
+
+
+</body>
+</html>

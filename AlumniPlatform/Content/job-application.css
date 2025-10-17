@@ -1,0 +1,222 @@
+﻿
+:root {
+    --primary-color: #2c3e50;
+    --secondary-color: #3498db;
+    --accent-color: #e74c3c;
+    --light-gray: #f8f9fa;
+    --dark-gray: #343a40;
+    --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    --transition: all 0.3s ease;
+}
+
+body {
+    background-color: #f8f9fa;
+    color: var(--dark-gray);
+    font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+    line-height: 1.6;
+}
+
+/* 顶部横幅区域 */
+.banner {
+    background: linear-gradient(135deg, var(--primary-color), #283593);
+    color: white;
+    padding: 40px 0 30px;
+    margin-bottom: 40px;
+    position: relative;
+    overflow: hidden;
+    text-align: center;
+}
+
+    .banner::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-image: url('https://images.unsplash.com/photo-1523580494863-6f3031224c94?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+        background-size: cover;
+        background-position: center;
+        opacity: 0.15;
+    }
+
+.banner-content {
+    position: relative;
+    z-index: 1;
+}
+
+.platform-name {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+
+.platform-tagline {
+    font-size: 1.2rem;
+    opacity: 0.9;
+    margin-bottom: 2rem;
+}
+
+/* 申请页面容器 */
+.application-container {
+    max-width: 800px;
+    margin: 0 auto 40px;
+    padding: 0 20px;
+    text-align: center;
+}
+
+/* 页面头部 */
+.application-header {
+    margin-bottom: 40px;
+}
+
+.application-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--primary-color);
+    margin-bottom: 1rem;
+}
+
+/* 申请表单 */
+.application-form {
+    background-color: white;
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    padding: 30px;
+    margin-bottom: 30px;
+    text-align: left;
+    display: inline-block;
+    width: 100%;
+    max-width: 600px;
+}
+
+.form-section-title {
+    color: var(--primary-color);
+    margin-bottom: 25px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--secondary-color);
+    text-align: center;
+}
+
+.form-group {
+    margin-bottom: 25px;
+    text-align: left;
+}
+
+    .form-group label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 8px;
+        color: var(--primary-color);
+    }
+
+.form-control {
+    width: 100%;
+    padding: 12px 15px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: var(--transition);
+}
+
+    .form-control:focus {
+        border-color: var(--secondary-color);
+        box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        outline: none;
+    }
+
+/* 文件上传样式 */
+.file-upload-wrapper {
+    margin-bottom: 15px;
+}
+
+.file-upload-info {
+    margin-top: 5px;
+    font-size: 0.85rem;
+    color: #666;
+}
+
+/* 条款同意复选框 */
+.terms {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+    .terms input[type="checkbox"] {
+        margin-right: 10px;
+        transform: scale(1.2);
+    }
+
+    .terms label {
+        margin-bottom: 0;
+        font-weight: normal;
+    }
+
+/* 提交按钮 */
+.btn-submit {
+    background-color: var(--accent-color);
+    color: white;
+    border: none;
+    padding: 14px 35px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    transition: var(--transition);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 1rem;
+    cursor: pointer;
+    width: 100%;
+}
+
+    .btn-submit:hover {
+        background-color: #ff5252;
+        transform: translateY(-3px);
+        box-shadow: 0 6px 15px rgba(255, 107, 107, 0.3);
+    }
+
+/* 返回链接 */
+.action-links {
+    text-align: center;
+    margin-top: 30px;
+}
+
+.btn-back {
+    display: inline-flex;
+    align-items: center;
+    color: var(--secondary-color);
+    text-decoration: none;
+    font-weight: 600;
+    transition: var(--transition);
+    padding: 10px 20px;
+    border-radius: 6px;
+    background-color: rgba(52, 152, 219, 0.1);
+}
+
+    .btn-back:hover {
+        background-color: rgba(52, 152, 219, 0.2);
+        color: var(--secondary-color);
+        text-decoration: none;
+    }
+
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    .application-title {
+        font-size: 2rem;
+    }
+
+    .application-form {
+        padding: 20px;
+    }
+
+    .platform-name {
+        font-size: 2rem;
+    }
+}
+
+

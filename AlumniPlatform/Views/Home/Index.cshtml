@@ -1,0 +1,312 @@
+﻿@{
+    ViewBag.Title = "Home Page";
+}
+<link href="~/Content/Home.css" rel="stylesheet" />
+
+<main>
+
+    <!-- Top banner area -->
+    <div class="banner">
+        <div class="container">
+            <div class="banner-content text-center">
+                <h1 class="platform-name"><i class="fas fa-graduation-cap me-2"></i>Alumni Networking Platform</h1>
+                <p class="platform-tagline">Inherit Knowledge · Connect the Future · Build Community</p>
+
+                <div class="row justify-content-center">
+                    <div class="col-lg-8">
+                        <h2 class="mb-4">Welcome Home</h2>
+                        <p class="lead mb-4">No matter where you are, this is your home to stay connected with your alma mater</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Platform mission and values -->
+    <section class="mission-section">
+        <div class="container">
+            <div class="mission-grid">
+                <div class="mission-text">
+                    <h2>Our Mission and Values</h2>
+                    <p>In a rapidly changing career environment, a strong alumni network is the key to individual and collective success. Our platform is dedicated to:</p>
+                    <ul>
+                        <li><strong>Inherit Knowledge</strong> - Pass on alumni experience and wisdom to help students avoid detours</li>
+                        <li><strong>Build Connections</strong> - Break geographical and time barriers to form lasting professional relationships</li>
+                        <li><strong>Foster Growth</strong> - Support each member’s career development through mentorship programs and career guidance</li>
+                        <li><strong>Strengthen Community</strong> - Reinforce emotional bonds with the alma mater and build a lifelong learning community</li>
+                    </ul>
+                    <p>We believe that by connecting alumni from different generations and backgrounds, we can create unique value, enabling everyone to grow while helping others.</p>
+                </div>
+                <div class="mission-image">
+                    <img src="https://images.unsplash.com/photo-1552664730-d307ca884978?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" alt="团队协作" class="img-fluid">
+                </div>
+            </div>
+    </section>
+
+    <!-- Profile system -->
+    <section class="profile-section">
+        <div class="container">
+            <div class="profile-grid">
+                <div class="profile-image">
+                    <img src="https://images.unsplash.com/photo-1568992688065-536aad8a12f6?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" alt="Profile System" class="img-fluid">
+                </div>
+                <div class="profile-text">
+                    <h2>Comprehensive Profile System</h2>
+                    <p>Our platform’s profile system is designed to help you fully showcase your professional background and abilities. Alumni can detail their career development paths and share industry insights; students can highlight academic achievements and career goals.</p>
+                    <p>The system supports multiple types of information, including education, work experience, skills, and project achievements. With intelligent matching algorithms, the platform recommends the most relevant contacts and opportunities.</p>
+                    <p>Privacy settings allow you to control who can see your information, ensuring valuable connections while protecting your privacy.</p>
+                    <a href="@Url.Action("Details", "Account")" class="section-link">Complete My Profile →</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Student network -->
+    <section class="network-section">
+        <div class="container">
+            <div class="network-grid">
+                <div class="network-text">
+                    <h2>Strong Student Network</h2>
+                    <p>Connect with fellow students across different majors and campuses to expand your academic and social circle. Whether you’re looking for study partners, project collaborators, or like-minded friends, the student network is here for you.</p>
+                    <p>Use filters such as major, interests, and campus to quickly find peers with similar backgrounds or goals. Interdisciplinary exchange helps broaden perspectives and spark new ideas.</p>
+                    <p>A secure messaging system lets you confidently communicate, share resources, and discuss academic topics with peers.</p>
+                    <a href="@Url.Action("Index", "Students")" class="section-link">Explore Student Network →</a>
+                </div>
+                <div class="network-image">
+                    <img src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" alt="Student Network" class="img-fluid">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Events and交流 -->
+    <section class="events-section">
+        <div class="container">
+            <div class="events-grid">
+                <div class="events-image">
+                    <img src="https://images.unsplash.com/photo-1540575467063-178a50c2df87?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" alt="Alumni Events" class="img-fluid">
+                </div>
+                <div class="events-text">
+                    <h2>Diverse Events and Networking Opportunities</h2>
+                    <p>The platform regularly organizes online and offline events, including industry seminars, career workshops, and alumni gatherings. These events provide valuable opportunities for face-to-face interaction with alumni.</p>
+                    <p>Our event management system supports online registration, schedule reminders, and post-event follow-up. Whether you are an organizer or participant, you’ll enjoy a seamless experience.</p>
+                    <p>Specially designed networking sessions and group discussions ensure that every participant builds meaningful connections, not just superficial socializing.</p>
+                    <a href="@Url.Action("Index", "Events")" class="section-link">Browse Latest Events →</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Alumni and mentors -->
+    <section class="alumni-section">
+        <div class="container">
+            <div class="alumni-grid">
+                <div class="alumni-text">
+                    <h2>Alumni Resources and Mentorship Program</h2>
+                    <p>Our alumni network gathers professionals from all walks of life—some are willing mentors, others are accomplished alumni in various fields. Whether you seek career guidance or industry connections, you’ll find them here.</p>
+                    <p>The mentorship program is a core feature, connecting experienced professionals with younger students seeking guidance. Not all alumni are mentors, but we encourage experienced ones to give back.</p>
+                    <p>Through intelligent matching, we ensure each mentorship pairing delivers maximum value. A structured framework helps mentors and mentees set clear expectations and goals, ensuring effective guidance.</p>
+                    <a href="@Url.Action("Index", "Alumni")" class="section-link">Explore Alumni Resources →</a>
+                </div>
+                <div class="alumni-image">
+                    <img src="https://images.unsplash.com/photo-1506784983877-45594efa4cbe?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" alt="Alumni and Mentors" class="img-fluid">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Career development -->
+    <section class="career-section">
+        <div class="container">
+            <div class="career-grid">
+                <div class="career-image">
+                    <img src="https://images.unsplash.com/photo-1552664730-d307ca884978?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" alt="Career Development" class="img-fluid">
+                </div>
+                <div class="career-text">
+                    <h2>Career Development and Job Support</h2>
+                    <p>The career opportunities section brings together job postings from alumni-owned businesses and other top employers. As a user, you can access referrals to significantly improve your job search success.</p>
+                    <p>We provide professional career services including resume optimization, mock interviews, and career planning. Alumni mentors share practical experience so you can learn directly from the workplace.</p>
+                    <p>Industry insights and trend analysis help you understand career directions and make informed decisions.</p>
+                    <a href="@Url.Action("Index", "AlumniJobPostings")" class="section-link">View Career Opportunities →</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Platform impact -->
+    <section class="impact-section">
+        <div class="container">
+            <h2>Platform Impact</h2>
+            <p class="impact-intro">Since its launch, the platform has successfully connected countless alumni and students, creating significant value</p>
+
+            <div class="impact-stats">
+                <div class="stat-item">
+                    <div class="stat-number">1,200+</div>
+                    <div class="stat-label">Registered Alumni</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">800+</div>
+                    <div class="stat-label">Current Students</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">350+</div>
+                    <div class="stat-label">Successful Mentorship Matches</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">75+</div>
+                    <div class="stat-label">Platform Events</div>
+                </div>
+            </div>
+
+            <div class="impact-description">
+                <p>Behind these numbers are real stories and transformations. Every successful mentorship, every valuable comunication, strengthens our community and fulfills our mission.</p>
+                <p>We look forward to your participation to create even more success stories together.</p>
+            </div>
+        </div>
+    </section>
+</main>
+
+<style>
+    .mentors-showcase {
+        background: #fff;
+        border-radius: 12px;
+        padding: 25px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+        .mentors-showcase h3 {
+            color: #2c3e50;
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+            text-align: center;
+        }
+
+        .mentors-showcase .mentors-subtitle {
+            color: #7f8c8d;
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 0.95rem;
+        }
+
+    .mentors-list {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        max-height: 400px; 
+        overflow-y: auto;
+        padding-right: 5px; 
+    }
+
+        .mentors-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .mentors-list::-webkit-scrollbar-thumb {
+            background-color: rgba(0,0,0,0.2);
+            border-radius: 3px;
+        }
+
+        .mentors-list::-webkit-scrollbar-track {
+            background-color: transparent;
+        }
+
+    .mentor-card {
+        background: #f8f9fa;
+        border-radius: 8px;
+        padding: 15px;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+        .mentor-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+    .mentor-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 12px;
+    }
+
+    .mentor-avatar {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        object-fit: cover;
+        margin-right: 15px;
+        border: 3px solid #3498db;
+    }
+
+    .mentor-info h4 {
+        margin: 0 0 5px 0;
+        color: #2c3e50;
+        font-size: 1.1rem;
+    }
+
+    .mentor-industry {
+        margin: 0;
+        color: #7f8c8d;
+        font-size: 0.9rem;
+    }
+
+    .mentor-actions {
+        display: flex;
+        gap: 10px;
+        justify-content: space-between;
+    }
+
+    .btn-chat, .btn-mentor {
+        flex: 1;
+        padding: 8px 12px;
+        text-align: center;
+        text-decoration: none;
+        border-radius: 6px;
+        font-size: 0.85rem;
+        transition: all 0.3s ease;
+    }
+
+    .btn-chat {
+        background: #e3f2fd;
+        color: #1976d2;
+        border: 1px solid #bbdefb;
+    }
+
+        .btn-chat:hover {
+            background: #bbdefb;
+            color: #0d47a1;
+        }
+
+    .btn-mentor {
+        background: #e8f5e8;
+        color: #388e3c;
+        border: 1px solid #c8e6c9;
+    }
+
+        .btn-mentor:hover {
+            background: #c8e6c9;
+            color: #1b5e20;
+        }
+
+    .mentors-footer {
+        margin-top: 20px;
+        text-align: center;
+    }
+
+    .view-all-mentors {
+        color: #3498db;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.95rem;
+        transition: color 0.3s ease;
+    }
+
+        .view-all-mentors:hover {
+            color: #2980b9;
+            text-decoration: underline;
+        }
+</style>
+

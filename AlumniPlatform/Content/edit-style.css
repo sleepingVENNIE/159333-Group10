@@ -1,0 +1,95 @@
+﻿/* edit-style.css */
+
+/* 整体页面居中和背景 */
+body {
+    background-color: #f5f7fa;
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: #333;
+}
+
+/* 标题样式 */
+h2 {
+    text-align: center;
+    color: #444;
+    margin-bottom: 20px;
+    font-weight: 600;
+}
+
+/* 表单整体容器 */
+.form-horizontal {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 25px 30px;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+}
+
+/* 每一行输入组 */
+.form-group {
+    margin-bottom: 18px;
+}
+
+/* 标签样式 */
+.control-label {
+    font-weight: 600;
+    color: #555;
+    padding-top: 8px;
+}
+
+/* 输入框 */
+.form-control {
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    padding: 8px 12px;
+    transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+    .form-control:focus {
+        border-color: #3c8dbc;
+        box-shadow: 0 0 4px rgba(60, 141, 188, 0.4);
+    }
+
+/* checkbox 区域 */
+.checkbox label {
+    font-weight: normal;
+}
+
+/* 验证错误 */
+.text-danger {
+    font-size: 0.9em;
+    color: #d9534f;
+}
+
+/* 提交按钮 */
+.btn.btn-default {
+    background-color: #3c8dbc;
+    color: #fff;
+    padding: 8px 18px;
+    border-radius: 6px;
+    border: none;
+    transition: background-color 0.3s;
+}
+
+    .btn.btn-default:hover {
+        background-color: #357ca5;
+    }
+
+/* 返回链接 */
+a {
+    color: #3c8dbc;
+    text-decoration: none;
+}
+
+    a:hover {
+        text-decoration: underline;
+    }
+
+/* 让标签和输入在小屏幕垂直排列 */
+@media (max-width: 768px) {
+    .control-label {
+        text-align: left !important;
+        padding-top: 0;
+        margin-bottom: 5px;
+    }
+}

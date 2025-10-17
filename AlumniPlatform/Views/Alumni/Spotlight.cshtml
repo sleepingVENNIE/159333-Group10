@@ -1,0 +1,322 @@
+﻿@model IEnumerable<AlumniPlatform.Models.user.Alumni>
+@{
+    ViewBag.Title = "Alumni Success Stories";
+
+    int pageNumber = ViewBag.PageNumber ?? 1;
+    int totalPages = ViewBag.TotalPages ?? 1;
+    int totalItems = ViewBag.TotalItems ?? 0;
+    int pageSize = ViewBag.PageSize ?? 10;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alumni Success Stories - Alumni Social Platform</title>
+
+
+    <style>
+        /* Base styles for this page */
+        body {
+            background-color: #f8f9fa;
+        }
+
+        .alumni-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Page header styles */
+        .alumni-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .alumni-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 1rem;
+        }
+
+        .alumni-subtitle {
+            color: #666;
+            font-size: 1.2rem;
+            max-width: 800px;
+            margin: 0 auto 30px;
+        }
+
+        /* Back button style */
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            color: #3498db;
+            text-decoration: none;
+            font-weight: 600;
+            margin: 20px 0;
+            transition: all 0.3s ease;
+        }
+
+            .back-button i {
+                margin-right: 8px;
+            }
+
+            .back-button:hover {
+                color: #2c3e50;
+                transform: translateX(-5px);
+            }
+
+        /* Alumni list style */
+        .alumni-list {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            overflow: hidden;
+            margin-top: 30px;
+        }
+
+        .alumni-item {
+            display: flex;
+            align-items: flex-start;
+            padding: 25px;
+            border-bottom: 1px solid #eee;
+            transition: all 0.3s ease;
+        }
+
+            .alumni-item:hover {
+                background-color: #f9f9f9;
+            }
+
+            .alumni-item:last-child {
+                border-bottom: none;
+            }
+
+        /* Alumni avatar style */
+        .alumni-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-right: 25px;
+            border: 3px solid #f0f0f0;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            flex-shrink: 0;
+        }
+
+        /* Alumni info style */
+        .alumni-details {
+            flex: 1;
+        }
+
+        .alumni-name {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .alumni-company {
+            color: #3498db;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .alumni-bio {
+            color: #555;
+            line-height: 1.6;
+            margin-top: 10px;
+        }
+
+        /* Icon styles */
+        .icon-wrapper {
+            display: inline-flex;
+            align-items: center;
+            margin-right: 8px;
+        }
+
+        /* Empty state style */
+        .no-alumni {
+            text-align: center;
+            padding: 60px 40px;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+            .no-alumni i {
+                font-size: 3rem;
+                color: #ddd;
+                margin-bottom: 20px;
+            }
+
+            .no-alumni p {
+                font-size: 1.2rem;
+                color: #666;
+            }
+
+        /* Pagination styles */
+        .pagination-container {
+            display: flex;
+            justify-content: center;
+            margin: 40px 0 20px;
+        }
+
+        .pagination {
+            display: flex;
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .page-item {
+            margin: 0;
+        }
+
+            .page-item.active .page-link {
+                background-color: #3498db;
+                color: white;
+                border-color: #3498db;
+            }
+
+            .page-item.disabled .page-link {
+                color: #6c757d;
+                pointer-events: none;
+                background-color: #f8f9fa;
+            }
+
+        .page-link {
+            position: relative;
+            display: block;
+            padding: 10px 16px;
+            margin-left: -1px;
+            line-height: 1.25;
+            color: #3498db;
+            background-color: white;
+            border: 1px solid #dee2e6;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+            .page-link:hover {
+                background-color: #e9ecef;
+                border-color: #dee2e6;
+                color: #2c3e50;
+            }
+
+            .page-link:focus {
+                z-index: 2;
+                outline: 0;
+                box-shadow: 0 0 0 0.2rem rgba(52, 152, 219, 0.25);
+            }
+
+        .page-info {
+            text-align: center;
+            margin-top: 15px;
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Banner-->
+    <div class="banner">
+        <div class="container">
+            <div class="banner-content text-center">
+                <h1 class="platform-name">
+                    <i class="fas fa-graduation-cap me-2"></i>Alumni Networking Platform
+                </h1>
+                <p class="platform-tagline">Connect with alumni and create a better future together.</p>
+
+                <div class="row justify-content-center">
+                    <div class="col-lg-8">
+                        <h2 class="mb-4">Alumni Success Stories</h2>
+                        <p class="lead mb-4">Discover the inspiring journeys and achievements of our accomplished alumni community</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="alumni-container">
+
+        <!-- Alumni list -->
+        <div class="alumni-list">
+            @if (Model.Any())
+            {
+                foreach (var alumni in Model)
+                {
+                    <div class="alumni-item">
+                        <img class="alumni-avatar"
+                             src="@(string.IsNullOrEmpty(alumni.ProfilePictureUrl) ? Url.Content("~/Images/default-cover.jpg") : Url.Content(alumni.ProfilePictureUrl))"
+                             alt="@alumni.Name">
+                        <div class="alumni-details">
+                            <h3 class="alumni-name">
+                                <i class="fas fa-user"></i> @alumni.Name
+                            </h3>
+                            <p class="alumni-company">
+                                <i class="fas fa-building"></i> @(!string.IsNullOrEmpty(alumni.CurrentCompany) ? alumni.CurrentCompany : "Not specified")
+                            </p>
+                            <p class="alumni-bio">
+                                @alumni.Bio
+                            </p>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="no-alumni">
+                    <i class="fas fa-user-friends"></i>
+                    <h3>No alumni success stories available</h3>
+                    <p>Check back later for inspiring stories from our alumni community</p>
+                </div>
+            }
+        </div>
+
+        @if (totalPages > 1)
+        {
+            <div class="pagination-container">
+                <ul class="pagination">
+
+                    <li class="page-item @(pageNumber == 1 ? "disabled" : "")">
+                        <a class="page-link" href="@Url.Action("Spotlight", new { page = pageNumber - 1 })" aria-label="Previous">
+                            <span aria-hidden="true">&laquo;</span>
+                        </a>
+                    </li>
+
+     
+                    @for (int i = 1; i <= totalPages; i++)
+                    {
+                        <li class="page-item @(i == pageNumber ? "active" : "")">
+                            <a class="page-link" href="@Url.Action("Spotlight", new { page = i })">@i</a>
+                        </li>
+                    }
+
+       
+                    <li class="page-item @(pageNumber == totalPages ? "disabled" : "")">
+                        <a class="page-link" href="@Url.Action("Spotlight", new { page = pageNumber + 1 })" aria-label="Next">
+                            <span aria-hidden="true">&raquo;</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        }
+    </div>
+
+    <script>
+        // This is just a demonstration - in a real application, you would use Razor syntax
+        console.log("Alumni spotlight page loaded successfully");
+    </script>
+
+    <!-- Back button -->
+    <a href="@Url.Action("Index", "Alumni") " class="back-button">
+        <i class="fas fa-arrow-left"></i> Return
+    </a>
+</body>
+</html>

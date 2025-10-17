@@ -1,0 +1,138 @@
+﻿@model AlumniPlatform.Models.Event
+@{
+    ViewBag.Title = "Delete";
+}
+
+<!DOCTYPE html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delete Event - Alumni Platform</title>
+    <link href="~/Content/events-style.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/event-details.css" rel="stylesheet" />
+    <style>
+        .delete-container {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .delete-card {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            padding: 40px;
+            text-align: center;
+        }
+
+        .delete-icon {
+            font-size: 4rem;
+            color: #dc3545;
+            margin-bottom: 20px;
+        }
+
+        .delete-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+        }
+
+        .delete-message {
+            font-size: 1.2rem;
+            color: #666;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .event-info-delete {
+            background-color: var(--light-gray);
+            border-radius: 8px;
+            padding: 20px;
+            margin: 30px 0;
+            text-align: left;
+        }
+
+            .event-info-delete p {
+                margin: 10px 0;
+                font-size: 1.1rem;
+            }
+
+        .delete-actions {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn-large {
+            padding: 14px 40px;
+            font-size: 1.1rem;
+        }
+
+        .btn-delete {
+            background-color: #dc3545;
+            color: white;
+        }
+
+            .btn-delete:hover {
+                background-color: #c82333;
+                transform: translateY(-3px);
+                box-shadow: 0 6px 15px rgba(220, 53, 69, 0.3);
+            }
+    </style>
+</head>
+<body>
+    <!-- Top banner area -->
+    <div class="banner">
+        <div class="container">
+            <div class="banner-content text-center">
+                <h1 class="platform-name"><i class="fas fa-graduation-cap me-2"></i>Alumni Networking Platform</h1>
+                <p class="platform-tagline">Connect with alumni and create a better future together.</p>
+                <div class="row justify-content-center">
+                    <div class="col-lg-8">
+                        <h2 class="mb-4">Delete Event</h2>
+                        <p class="lead mb-4">Please confirm whether to delete this event.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="delete-container">
+        <div class="delete-card">
+            <div class="delete-icon">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+
+            <h1 class="delete-title">Confirm the deletion of the event</h1>
+
+            <p class="delete-message">
+                Are you sure you want to permanently delete this activity? This action is irreversible.
+            </p>
+
+            <div class="event-info-delete">
+                <p><strong>Event Title：</strong> @Model.Title</p>
+                <p><strong>Event Date：</strong> @Model.EventDate.ToString("yyyy/MM/dd HH:mm")</p>
+                <p><strong>Location：</strong> @Model.Location</p>
+                <p><strong>Registered：</strong> @(Model.Registrations?.Count ?? 0) </p>
+            </div>
+
+            @using (Html.BeginForm("Delete", "Events", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+                @Html.HiddenFor(model => model.Id)
+
+                <div class="delete-actions">
+                    <button type="submit" class="btn btn-delete btn-large">
+                        <i class="fas fa-trash-alt me-2"></i> Confirm deletion
+                    </button>
+                    <a href="@Url.Action("Details", "Events", new { id = Model.Id })" class="btn btn-secondary btn-large">
+                        <i class="fas fa-times me-2"></i> Cancel
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+
+</body>

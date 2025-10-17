@@ -1,0 +1,170 @@
+﻿@model AlumniPlatform.Models.Report
+@using Microsoft.AspNet.Identity
+
+@{
+    ViewBag.Title = "Details of the Report";
+}
+
+<div class="report-container">
+    <div class="report-card">
+        <div class="report-header">
+            <h3>Details of the Report</h3>
+        </div>
+        <div class="report-body">
+            <p class="report-intro">View the detailed information of the report.</p>
+
+            <!-- 举报对象 -->
+            <div class="form-group">
+                <label>The person being reported</label>
+                <input type="text" class="form-control" value="@(Model.ReportedUser?.UserName ?? Model.Reporter?.UserName ?? Model.ReporterId)" readonly />
+            </div>
+
+            <!-- 关联活动 -->
+            <div class="form-group">
+                <label>Related activities</label>
+                <input type="text" class="form-control" value="@(Model.Event?.Title ?? " -")" readonly />
+            </div>
+
+            <!-- 原因 -->
+            <div class="form-group">
+                <label>Reason</label>
+                <textarea class="form-control" rows="3" readonly>@Model.Reason</textarea>
+            </div>
+
+            <!-- 提交时间 -->
+            <div class="form-group">
+                <label>Submission time</label>
+                <input type="text" class="form-control" value="@Model.ReportedDate.ToString("yyyy-MM-dd HH:mm")" readonly />
+            </div>
+
+            <!-- 审核状态 -->
+            <div class="form-group">
+                <label>Review status</label>
+                <input type="text" class="form-control" value="@(Model.IsReviewed ? "Reviewed" : "Pending review")" readonly />
+            </div>
+
+            <!-- 返回按钮 -->
+            <div class="form-buttons">
+                <a href="@Url.Action("Index","Reports")" class="btn btn-back">Back to list</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- CSS -->
+<style>
+    body {
+        background-color: white;
+        color: black;
+        font-family: "Segoe UI", sans-serif;
+    }
+
+    .report-container {
+        max-width: 700px;
+        margin: 50px auto;
+        padding: 10px;
+    }
+
+    .report-card {
+        background-color: white;
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+        border: 1px solid #2c3e50;
+        color: black;
+    }
+
+    .report-header {
+        background-color: #2c3e50;
+        padding: 15px;
+        border-radius: 10px 10px 0 0;
+        text-align: center;
+    }
+
+        .report-header h3 {
+            margin: 0;
+            color: #ffffff;
+        }
+
+    .report-intro {
+        color: grey;
+        margin-bottom: 20px;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #000000;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 6px;
+            border: 2px solid #2c3e50;
+            font-size: 1rem;
+            background-color: #ffffff;
+            color: #000000;
+        }
+
+        .form-group select {
+            appearance: none;
+        }
+
+    .form-buttons {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 30px;
+    }
+
+    .btn {
+        padding: 10px 20px;
+        border-radius: 6px;
+        font-size: 1rem;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+    .btn-back {
+        background-color: #007bff;
+        color: #ffffff;
+        min-width: 120px;
+    }
+
+    .btn-reset {
+        background-color: #2c3e50;
+        color: #ffffff;
+        margin-right: 10px;
+        margin-bottom: 10px;
+        min-width: 100px;
+    }
+
+    .btn-submit {
+        background-color: transparent;
+        border: 1px solid #ffffff;
+        color: #ffffff;
+        min-width: 140px;
+        margin-right: 20px;
+        background-color: #2c3e50;
+        color: #ffffff;
+    }
+</style>
+
+<!-- JS -->
+<script>
+    // 可扩展，当前只显示信息，无交互
+</script>

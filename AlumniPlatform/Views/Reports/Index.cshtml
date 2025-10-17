@@ -1,0 +1,299 @@
+﻿@model IEnumerable<AlumniPlatform.Models.Report>
+@using Microsoft.AspNet.Identity
+
+@{
+    ViewBag.Title = "Reports List";
+    var currentUserId = User.Identity.GetUserId();
+    bool isAdmin = ViewBag.IsAdmin != null ? (bool)ViewBag.IsAdmin : false;
+}
+
+<!-- CSS -->
+<style>
+    /* 保持您原有的CSS样式不变 */
+    body {
+        background-color: white;
+        font-family: "Segoe UI", sans-serif;
+        margin: 0;
+        padding: 20px;
+    }
+
+    .table {
+        background-color: white;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        border: 1px solid #dee2e6;
+    }
+
+        .table th, .table td {
+            padding: 12px 15px;
+            vertical-align: middle;
+            color: #333;
+            border-color: #dee2e6;
+        }
+
+        .table th {
+            background-color: #f8f9fa;
+            color: #333;
+            font-weight: 600;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        .table tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+
+    .btn-primary {
+        background-color: #2c3e50;
+        color: #ffffff;
+        border-radius: 6px;
+        padding: 10px 20px;
+        transition: all 0.2s ease;
+        text-decoration: none;
+        display: inline-block;
+        border: none;
+        cursor: pointer;
+        font-size: 14px;
+    }
+
+        .btn-primary:hover {
+            background-color: #1a252f;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            color: #ffffff;
+        }
+
+    .btn-warning {
+        background-color: #ffc107;
+        color: #0d1b2a;
+        border-radius: 6px;
+        padding: 8px 16px;
+        transition: all 0.2s ease;
+        text-decoration: none;
+        display: inline-block;
+        border: none;
+        cursor: pointer;
+        font-size: 14px;
+    }
+
+        .btn-warning:hover {
+            background-color: #e0a800;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            color: #0d1b2a;
+        }
+
+    .btn-sm {
+        font-size: 0.85rem;
+        padding: 6px 12px;
+    }
+
+    .badge.bg-success {
+        background-color: #28a745;
+        color: #ffffff;
+        padding: 4px 8px;
+        border-radius: 6px;
+        font-size: 0.8rem;
+    }
+
+    .badge.bg-warning.text-dark {
+        background-color: #ffc107;
+        color: #0d1b2a;
+        padding: 4px 8px;
+        border-radius: 6px;
+        font-size: 0.8rem;
+    }
+
+    .object-type-badge {
+        background-color: #6c757d;
+        color: white;
+        padding: 3px 8px;
+        border-radius: 4px;
+        font-size: 0.75rem;
+        margin-left: 8px;
+        font-weight: 500;
+    }
+
+    .badge-user {
+        background-color: #007bff;
+    }
+
+    .badge-event {
+        background-color: #28a745;
+    }
+
+    .badge-job {
+        background-color: #fd7e14;
+    }
+
+    .badge-other {
+        background-color: #6c757d;
+    }
+
+    .d-flex {
+        display: flex;
+    }
+
+    .justify-content-between {
+        justify-content: space-between;
+    }
+
+    .align-items-center {
+        align-items: center;
+    }
+
+    .mb-4 {
+        margin-bottom: 1.5rem;
+    }
+
+    .me-1 {
+        margin-right: 0.5rem;
+    }
+
+    .text-center {
+        text-align: center;
+    }
+
+    .object-info {
+        font-weight: 500;
+    }
+
+    .empty-message {
+        color: #6c757d;
+        font-style: italic;
+    }
+
+    .admin-badge {
+        background-color: #dc3545;
+        color: white;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 0.75rem;
+        margin-left: 8px;
+    }
+</style>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Reports List</h2>
+    <a href="@Url.Action("Create", "Reports")" class="btn btn-primary">New Report Submission</a>
+</div>
+
+@if (isAdmin)
+{
+    <div style="background: #e7f3ff; padding: 10px; border-radius: 6px; margin-bottom: 20px; border-left: 4px solid #007bff;">
+        <strong>👨‍💼 Administrator Mode:</strong> You can view and process all reports.
+    </div>
+}
+
+<table class="table table-bordered table-hover">
+    <thead class="table-light">
+        <tr>
+            <th>Reporting Things</th>
+            <th>Reporting Type</th>
+            <th>Whistleblower</th>
+            <th>Reporting Reason</th>
+            <th>Status</th>
+            <th>Submission time</th>
+            <th>Operation</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model != null && Model.Any())
+        {
+            foreach (var report in Model)
+            {
+                string reportedObject = "No specific object specified";
+                string reportType = "Else";
+                string badgeClass = "badge-other";
+
+                if (!string.IsNullOrEmpty(report.ReportedUserId))
+                {
+                    reportedObject = report.ReportedUser?.UserName ?? $"User(ID: {report.ReportedUserId})";
+                    reportType = "User";
+                    badgeClass = "badge-user";
+                }
+                else if (report.EventId.HasValue && report.EventId.Value > 0)
+                {
+                    reportedObject = report.Event?.Title ?? $"Event(ID: {report.EventId})";
+                    reportType = "Event";
+                    badgeClass = "badge-event";
+                }
+                else if (report.JobId.HasValue && report.JobId.Value > 0)
+                {
+                    if (report.Job != null)
+                    {
+                        reportedObject = !string.IsNullOrEmpty(report.Job.Title) ? report.Job.Title :
+                                        !string.IsNullOrEmpty(report.Job.CompanyName) ? report.Job.CompanyName :
+                                        $"Job(ID: {report.JobId})";
+                    }
+                    else
+                    {
+                        reportedObject = $"Job(ID: {report.JobId})";
+                    }
+                    reportType = "Job";
+                    badgeClass = "badge-job";
+                }
+
+                <tr>
+                    <td>
+                        <span class="object-info">@reportedObject</span>
+                        <span class="object-type-badge @badgeClass">@reportType</span>
+                    </td>
+                    <td>@reportType</td>
+                    <td>
+                        @(report.Reporter?.UserName ?? report.ReporterId)
+                        @if (report.ReporterId == currentUserId)
+                        {
+                            <span class="badge bg-primary">Me</span>
+                        }
+                    </td>
+                    <td title="@report.Reason">
+                        @if (report.Reason.Length > 50)
+                        {
+                            @report.Reason.Substring(0, 50)
+                            <text>...</text>
+                        }
+                        else
+                        {
+                            @report.Reason
+                        }
+                    </td>
+                    <td>
+                        @if (report.IsReviewed)
+                        {
+                            <span class="badge bg-success">Reviewed</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-warning text-dark">Pending review</span>
+                        }
+                    </td>
+                    <td>@report.ReportedDate.ToString("yyyy-MM-dd HH:mm")</td>
+                    <td>
+                        @Html.ActionLink("Details", "Details", new { id = report.Id }, new { @class = "btn btn-sm btn-primary me-1" })
+
+                        @if (isAdmin)
+                        {
+                            @Html.ActionLink("Handle", "Edit", new { id = report.Id }, new { @class = "btn btn-sm btn-warning" })
+                        }
+                    </td>
+                </tr>
+            }
+        }
+        else
+        {
+            <tr>
+                <td colspan="7" class="text-center empty-message">
+                    @if (isAdmin)
+                    {
+                        <text>No report records exist in the system.</text>
+                    }
+                    else
+                    {
+                        <text>You have not submitted any reports yet.</text>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

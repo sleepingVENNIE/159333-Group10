@@ -1,0 +1,214 @@
+﻿@model AlumniPlatform.Models.Event
+@{
+    ViewBag.Title = "Edit Events";
+}
+
+<!DOCTYPE html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Event - Alumni Platform</title>
+    <link href="~/Content/events-style.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/event-details.css" rel="stylesheet" />
+    <style>
+        /* Edit page */
+        .edit-container {
+            max-width: 800px;
+            margin: 0 auto 40px;
+            padding: 0 20px;
+        }
+
+        .edit-card {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .edit-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .edit-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+
+        .edit-subtitle {
+            color: #666;
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--primary-color);
+            position: relative;
+        }
+
+        .form-label i {
+            margin-right: 10px;
+            width: 20px;
+            color: var(--secondary-color);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+            outline: none;
+        }
+
+        textarea.form-control {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .text-danger {
+            color: var(--accent-color);
+            font-size: 0.9rem;
+            margin-top: 5px;
+            display: block;
+        }
+
+        .file-upload {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .file-upload input {
+            padding: 10px;
+            border: 1px dashed #ddd;
+            border-radius: 8px;
+        }
+
+        .file-hint {
+            color: #666;
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+
+    </style>
+</head>
+<body>
+    <!-- Top banner area -->
+    <div class="banner">
+        <div class="container">
+            <div class="banner-content text-center">
+                <h1 class="platform-name"><i class="fas fa-graduation-cap me-2"></i>Alumni Networking Platform</h1>
+                <p class="platform-tagline">Connect with alumni and create a better future together.</p>
+
+                <div class="row justify-content-center">
+                    <div class="col-lg-8">
+                        <h2 class="mb-4">Edit Events</h2>
+                        <p class="lead mb-4">Update the event information and refine the details.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="edit-container">
+        <div class="edit-card">
+            <div class="edit-header">
+                <h1 class="edit-title"><i class="fas fa-edit me-2"></i> Edit event information</h1>
+                <p class="edit-subtitle">Ensure that the content of the event is accurate.</p>
+            </div>
+
+            @using (Html.BeginForm("Edit", "Events", FormMethod.Post, new { enctype = "multipart/form-data" }))
+            {
+                @Html.AntiForgeryToken()
+                @Html.HiddenFor(model => model.Id)
+
+                <div class="form-group">
+                    <label class="form-label" for="Title"><i class="fas fa-heading"></i> Event Title</label>
+                    @Html.EditorFor(model => model.Title, new { htmlAttributes = new { @class = "form-control", placeholder = "Input title" } })
+                    @Html.ValidationMessageFor(model => model.Title, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="EventDate"><i class="fas fa-calendar-day"></i> Event Date</label>
+                    @{
+                        var formattedDate = Model.EventDate.ToString("yyyy-MM-ddTHH:mm");
+                    }
+                    <input type="datetime-local" class="form-control" id="EventDate" name="EventDate" value="@formattedDate" required>
+                    @Html.ValidationMessageFor(model => model.EventDate, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="Location"><i class="fas fa-map-marker-alt"></i> Location</label>
+                    @Html.EditorFor(model => model.Location, new { htmlAttributes = new { @class = "form-control", placeholder = "Input location" } })
+                    @Html.ValidationMessageFor(model => model.Location, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="Quota"><i class="fas fa-users"></i> Quota</label>
+                    @Html.EditorFor(model => model.Quota, new { htmlAttributes = new { @class = "form-control", min = "1", placeholder = "Input quota" } })
+                    @Html.ValidationMessageFor(model => model.Quota, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="Description"><i class="fas fa-align-left"></i> Description</label>
+                    @Html.TextAreaFor(model => model.Description, new { @class = "form-control", placeholder = "Provide a detailed description of the event...", rows = "5" })
+                    @Html.ValidationMessageFor(model => model.Description, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="Category"><i class="fas fa-tag"></i> Category</label>
+                    @Html.DropDownListFor(model => model.Category,
+                        new SelectList(new List<string> { "Alumni Gathering", "Social Activities", "Workshop" }),
+                        "Please select the category",
+                        new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.Category, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label"><i class="fas fa-image"></i> Upload Image</label>
+                    @Html.HiddenFor(model => model.ImagePath)
+
+                    <div class="file-upload">
+                        <input type="file" name="imageFile" accept="image/*">
+                        <span class="file-hint">Support JPG and PNG formats, with file size not exceeding 5MB</span>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save me-2"></i> Save changes
+                    </button>
+                    <a href="@Url.Action("Details", "Events", new { id = Model.Id })" class="btn btn-secondary">
+                        <i class="fas fa-times me-2"></i> Cancel
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</body>

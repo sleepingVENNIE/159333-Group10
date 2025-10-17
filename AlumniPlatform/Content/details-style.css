@@ -1,0 +1,108 @@
+﻿.profile-page {
+    max-width: 900px;
+    margin: auto;
+    font-family: Arial, sans-serif;
+}
+
+.cover-photo img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.profile-header {
+    text-align: center;
+    margin-top: -60px;
+}
+
+.profile-picture {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    border: 4px solid white;
+    object-fit: cover;
+}
+
+.profile-header h1 {
+    margin: 10px 0 5px;
+}
+
+.profile-header .bio {
+    font-style: italic;
+    color: gray;
+}
+
+.section {
+    margin-top: 30px;
+    padding: 15px;
+    background: #f8f8f8;
+    border-radius: 8px;
+}
+
+    .section h2 {
+        border-bottom: 2px solid #ddd;
+        padding-bottom: 5px;
+    }
+
+    .section ul {
+        list-style: none;
+        padding: 0;
+    }
+
+    .section li {
+        padding: 6px 0;
+    }
+
+.private-info {
+    background-color: #ffe9e9;
+    border: 1px solid #ffcccc;
+}
+
+.actions {
+    text-align: center;
+    margin: 20px 0;
+}
+
+.btn-edit {
+    background: #007bff;
+    color: white;
+    padding: 10px 15px;
+    border-radius: 5px;
+    text-decoration: none;
+}
+
+    .btn-edit:hover {
+        background: #0056b3;
+    }
+
+/* 发送消息按钮样式 */
+.btn-add-friend {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px; /* 图标和文字之间间距 */
+    padding: 10px 18px;
+    background: linear-gradient(135deg, #4a90e2, #357abd); /* 渐变蓝色 */
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: 25px; /* 圆角按钮 */
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.2);
+    transition: all 0.3s ease;
+}
+
+.btn-add-friend i {
+    font-size: 16px; /* 图标大小 */
+}
+
+.btn-add-friend:hover {
+    background: linear-gradient(135deg, #5aa6ff, #4a90e2);
+    transform: translateY(-2px); /* 悬停轻微上浮 */
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.25);
+}
+
+.btn-add-friend:active {
+    transform: translateY(0); /* 点击时恢复 */
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}

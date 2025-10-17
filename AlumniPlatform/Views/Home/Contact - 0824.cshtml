@@ -1,0 +1,417 @@
+﻿@using Microsoft.AspNet.Identity
+@{
+    ViewBag.Title = "Contact";
+    // 1. 获取当前登录用户信息（需从后端传递，依赖 ASP.NET Identity）
+    var currentUserId = User.Identity.IsAuthenticated ? User.Identity.GetUserId() : "";
+    var currentUserName = User.Identity.IsAuthenticated ? User.Identity.Name : "游客";
+    // 2. 接收者信息（从 ViewBag 传递，如打开聊天时携带的联系人ID/名称）
+    var receiverId = ViewBag.ContactId ?? "";
+    var receiverName = ViewBag.ContactName ?? "未选择联系人";
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewBag.Title - 聊天页面</title>
+    <link rel="stylesheet" href="~/Content/Contact-style.css" />
+    <style>
+        /* 补充必要的消息样式（避免依赖外部CSS缺失导致错乱） */
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            background-color: #fafafa;
+            position: relative;
+        }
+        /* 消息气泡样式（区分自己发送/他人发送） */
+        .message-wrapper {
+            margin: 8px 0;
+            display: flex;
+        }
+
+            .message-wrapper.sent {
+                justify-content: flex-end; /* 自己的消息靠右 */
+            }
+
+            .message-wrapper.received {
+                justify-content: flex-start; /* 他人的消息靠左 */
+            }
+
+        .message {
+            padding: 10px 16px;
+            border-radius: 20px;
+            max-width: 70%;
+            word-wrap: break-word;
+            font-size: 14px;
+        }
+
+        .sent .message {
+            background-color: #0d6efd;
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .received .message {
+            background-color: #e9ecef;
+            color: #333;
+            border-bottom-left-radius: 4px;
+        }
+        /* 消息发送者名称 */
+        .message-name {
+            font-size: 12px;
+            color: #6c757d;
+            margin-bottom: 4px;
+        }
+        /* 正在输入提示 */
+        #typing-tip {
+            position: absolute;
+            bottom: 16px;
+            left: 16px;
+            font-size: 12px;
+            color: #6c757d;
+            display: none; /* 默认隐藏 */
+        }
+        /* 输入区样式 */
+        .chat-input {
+            padding: 16px;
+            border-top: 1px solid #e9ecef;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        #message-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ced4da;
+            border-radius: 24px;
+            resize: none;
+            min-height: 44px;
+            max-height: 120px;
+        }
+
+        #send-btn {
+            padding: 10px 24px;
+            background-color: #0d6efd;
+            color: white;
+            border: none;
+            border-radius: 24px;
+            cursor: pointer;
+            align-self: flex-end;
+        }
+        /* 模态框样式兜底 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+            .modal.open {
+                display: flex;
+            }
+
+        .modal-content {
+            background: white;
+            padding: 24px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 400px;
+        }
+
+        .close-btn {
+            float: right;
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .modal-content button {
+            display: block;
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            background-color: #f1f1f1;
+        }
+
+            .modal-content button:hover {
+                background-color: #e1e1e1;
+            }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <!-- 左侧联系人列表 -->
+        <div class="contact-list">
+            <div class="contact-header">
+                <h2>联系人</h2>
+                <button id="add-contact-btn">+</button>
+            </div>
+            <div class="contact-search-bar">
+                <input type="text" id="contact-search-input" placeholder="搜索联系人..." />
+            </div>
+            <ul id="contacts">
+                @if (!string.IsNullOrEmpty(receiverName))
+                {
+                    <!-- 3. 渲染当前聊天对象，携带接收者ID -->
+                    <li data-id="@receiverId" data-name="@receiverName" class="active">@receiverName</li>
+                }
+            </ul>
+        </div>
+
+        <!-- 右侧聊天区域 -->
+        <div class="chat-area">
+            <div class="chat-header">
+                <button id="toggle-contacts" class="toggle-contacts-btn">☰ 联系人</button>
+                <h3 id="chat-with">@receiverName</h3>
+            </div>
+
+            <!-- 聊天消息区：新增“正在输入”提示和历史消息容器 -->
+            <div class="chat-messages" id="chat-messages">
+                <!-- 正在输入提示（默认隐藏） -->
+                <div id="typing-tip"></div>
+                <!-- 历史消息将通过JS加载 -->
+            </div>
+
+            <!-- 聊天输入区：修复ID匹配问题 -->
+            <div class="chat-input">
+                <!-- 隐藏域：存储接收者ID（关键！传递给SignalR） -->
+                <input type="hidden" id="receiver-id" value="@receiverId" />
+                <!-- 消息输入框：ID为 message-input，与JS匹配 -->
+                <textarea id="message-input" placeholder="输入消息..."></textarea>
+                <button id="send-btn">发送</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 添加/创建群聊弹窗 -->
+    <div id="add-contact-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <h3>添加或创建聊天</h3>
+            <!-- 4. 群聊/联系人功能：添加跳转逻辑 -->
+            <button id="add-student-contact" onclick="window.location.href='@Url.Action("SearchStudent", "Contact")'">查找学生</button>
+            <button id="add-alumni-contact" onclick="window.location.href='@Url.Action("SearchAlumni", "Contact")'">查找校友</button>
+            <button id="add-single-contact" onclick="window.location.href='@Url.Action("JoinGroup", "ChatGroup")'">加入群聊</button>
+            <button id="create-group" onclick="window.location.href='@Url.Action("Create", "ChatGroup")'">创建群聊</button>
+        </div>
+    </div>
+
+    <!-- 引入必要脚本 -->
+
+    <script src="~/Scripts/jquery-3.7.0.min.js"></script>
+    <script>
+        // 测试1：确认 jQuery 加载成功
+        console.log("jQuery 加载状态：", typeof $ !== "undefined", "版本：", $.fn.jquery);
+        if (typeof $ === "undefined") {
+            alert("jQuery 未加载！请检查 jQuery 路径。");
+        }
+    </script>
+    <script src="~/Scripts/jquery.signalR-2.4.3.min.js"></script>
+    <script>
+        // 测试2：SignalR 脚本加载后立即检查 $.connection（关键！）
+        console.log("SignalR 加载后 - $.connection 是否存在：", typeof $.connection !== "undefined");
+        console.log("SignalR 版本：", $.signalR.version || "未知"); // 2.4.3 应正常显示
+       // debugger;
+        if (typeof $.connection === "undefined") {
+           // alert("SignalR 脚本已加载，但 $.connection 未定义！原因：SignalR 脚本执行失败。");
+        } else {
+          //  alert("SignalR 脚本加载成功！$.connection 已定义。");
+        }
+    </script>
+    <!-- 引入 SignalR 自动生成的 hubs 脚本（必须在自定义JS前） -->
+    <script src="~/signalr/hubs"></script>
+    <script>
+       // debugger;
+        // 测试3：所有脚本加载后再次检查
+        console.log("所有脚本加载后 - $.connection 是否存在：", typeof $.connection !== "undefined");
+        if (typeof $.connection !== "undefined") {
+            console.log("chatHub 是否存在：", typeof $.connection.chatHub !== "undefined");
+        }
+         const chatConfig = {
+                currentUserId: "@currentUserId",
+                currentUserName: "@currentUserName",
+                receiverId: "@receiverId", // 接收者ID（私聊对象）
+                receiverName: "@receiverName"
+            };
+
+            // 验证登录状态
+            if (!chatConfig.currentUserId) {
+                alert("请先登录再使用聊天功能！");
+                //return;
+            }
+
+            // 验证是否选择联系人
+            if (!chatConfig.receiverId) {
+                $('#chat-with').text("未选择联系人");
+                $('#send-btn').prop('disabled', true); // 禁用发送按钮
+                //return;
+            }
+
+            // 6. 初始化 SignalR 连接（HubName 需与后端 [HubName] 一致，默认小写）
+            // 注意：SignalR 2.x 自动生成的 hubs 脚本会将 Hub 名称转为小写（如 ChatHub → chathub）
+            var jq = $;
+        var chatHub = jq.connection.chatHub;
+
+            // 7. 接收后端推送的消息（与后端 ChatHub 中 Clients 调用的方法名一致）
+            // 7.1 接收私聊消息
+            chatHub.client.receivePrivateMessage = function (message) {
+                // 隐藏“正在输入”提示
+                $('#typing-tip').hide();
+
+                // 构建消息DOM（区分自己发送/他人发送）
+                const messageType = message.IsOwnMessage ? "sent" : "received";
+                const SenderName = message.IsOwnMessage ? "我" : message.SenderName;
+                const messageHtml = `
+                    <div class="message-wrapper ${messageType}">
+                        <div>
+                            <div class="message-name">${SenderName}</div>
+                            <div class="message">${message.Content}</div>
+                        </div>
+                    </div>
+                `;
+              
+                // 添加到消息区并滚动到底部
+                $('#chat-messages').append(messageHtml);
+                $('#chat-messages').scrollTop($('#chat-messages')[0].scrollHeight);
+            };
+
+            // 7.2 接收“正在输入”提示
+        chatHub.client.showTyping = function (SenderName) {
+                const tip = $(`#typing-tip`);
+                tip.text(`${SenderName} 正在输入...`).show();
+                // 3秒后自动隐藏提示
+                setTimeout(() => tip.hide(), 3000);
+            };
+
+            // 7.3 接收错误提示
+            chatHub.client.showError = function (errorMsg) {
+                alert("错误：" + errorMsg);
+        };
+        //debugger;
+            // 8. 启动 SignalR 连接
+        jq.connection.hub.start().done(function () {
+            console.log("已连接到 ChatHub，连接ID：" + jq.connection.hub.id);
+
+                // 8.1 加载历史消息（调用后端 Web API）
+                loadPrivateHistory();
+
+                // 8.2 绑定“发送消息”按钮事件
+                $('#send-btn').click(function () {
+                    sendMessage();
+                });
+
+                // 8.3 绑定“回车发送”事件（Shift+Enter 换行）
+                $('#message-input').keydown(function (e) {
+                    if (e.key === "Enter" && !e.shiftKey) {
+                        e.preventDefault();
+                        sendMessage();
+                    }
+                });
+
+                // 8.4 绑定“正在输入”事件（输入时通知对方）
+                let typingTimer = null;
+                $('#message-input').on('input', function () {
+                    const content = $(this).val().trim();
+                    if (content) {
+                        // 防止频繁发送请求，输入停止1秒后再通知
+                        clearTimeout(typingTimer);
+                        typingTimer = setTimeout(() => {
+                            chatHub.server.showTyping(chatConfig.receiverId, chatConfig.currentUserName)
+                                .fail(err => console.error("发送正在输入失败：", err));
+                        }, 1000);
+                    }
+                });
+            }).fail(function (error) {
+                console.error("连接 ChatHub 失败：" + error);
+                alert("实时聊天连接失败，请刷新页面重试！");
+            });
+
+            // 9. 发送消息函数（封装逻辑）
+            function sendMessage() {
+                //debugger;
+                const content = $('#message-input').val().trim();
+                if (!content) {
+                    alert("请输入消息内容！");
+                    return;
+                }
+
+                // 调用后端 ChatHub 的 SendPrivateMessage 方法
+                chatHub.server.sendPrivateMessage(
+                    chatConfig.receiverId,  // 接收者ID
+                    content                 // 消息内容
+                ).done(function () {
+                    // 发送成功后清空输入框
+                    $('#message-input').val('');
+                }).fail(function (error) {
+                    alert("消息发送失败：" + error);
+                });
+            }
+
+            // 10. 加载私聊历史消息（调用 Web API）
+            function loadPrivateHistory() {
+                $.ajax({
+                    url: "/api/chat/private/" + chatConfig.receiverId + "?page=" + 1 + "&pageSize=" + 50,
+                    type: "GET",
+                   
+                    success: function (messages) {
+                        debugger;
+                        if (messages && messages.length > 0) {
+                            let messagesHtml = "";
+                            messages.forEach(msg => {
+                                const messageType = msg.IsOwnMessage ? "sent" : "received";
+                                const SenderName = msg.IsOwnMessage ? "我" : msg.SenderName;
+                                messagesHtml += `
+                                    <div class="message-wrapper ${messageType}">
+                                        <div>
+                                            <div class="message-name">${SenderName}</div>
+                                            <div class="message">${msg.Content}</div>
+                                        </div>
+                                    </div>
+                                `;
+                            });
+                            // 渲染历史消息并滚动到底部
+                            $('#chat-messages').append(messagesHtml);
+                            $('#chat-messages').scrollTop($('#chat-messages')[0].scrollHeight);
+                        }
+                    },
+                    error: function (xhr) {
+                        console.error("加载历史消息失败：" + xhr.responseText);
+                    }
+                });
+            }
+
+            // 11. 弹窗控制（原 Contact-script.js 若未实现，此处补充）
+            $('#add-contact-btn').click(function () {
+                $('#add-contact-modal').addClass('open');
+            });
+            $('.close-btn').click(function () {
+                $('#add-contact-modal').removeClass('open');
+            });
+            $(window).click(function (e) {
+                if (e.target === $('#add-contact-modal')[0]) {
+                    $('#add-contact-modal').removeClass('open');
+                }
+            });
+
+            // 12. 窄屏切换联系人列表（原 Contact-script.js 若未实现，此处补充）
+            $('#toggle-contacts').click(function () {
+                $('.contact-list').toggleClass('show');
+            });
+    </script>
+    @*<script src="~/Scripts/Contact-script.js?v=1"></script>*@
+
+
+</body>
+</html>

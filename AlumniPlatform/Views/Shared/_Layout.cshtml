@@ -1,0 +1,153 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alumni Platform </title>
+    @Styles.Render("~/Content/css")
+    @Scripts.Render("~/bundles/modernizr")
+    <link href="~/Content/events-style.css" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        .custom-navbar {
+            background: #2c3e50;
+            padding: 10px 0;
+        }
+
+            .custom-navbar .navbar-brand,
+            .custom-navbar .nav-link {
+                color: white;
+            }
+
+            .custom-navbar .navbar-toggler {
+                border-color: rgba(255, 255, 255, 0.5);
+            }
+
+            .custom-navbar .navbar-toggler-icon {
+                background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba(255, 255, 255, 0.8)' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+            }
+    </style>
+
+</head>
+
+<body>
+    @*<nav class="navbar navbar-expand-sm navbar-toggleable-lg navbar-dark custom-navbar">*@
+    <nav class="navbar navbar-expand-lg navbar-dark custom-navbar">
+        <div class="container">
+            @Html.ActionLink("Alumni Platform", "Index", "Home", new { area = "" }, new { @class = "navbar-brand" })
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar"
+                    aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="mainNavbar">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+
+
+                    <li class="nav-item">
+                        @Html.ActionLink("Profile", "Details", "Account", new { area = "" }, new { @class = "nav-link" })
+                    </li>
+
+                    <li class="nav-item">
+                        @Html.ActionLink("Events", "Index", "Events", new { area = "" }, new { @class = "nav-link" })
+                    </li>
+
+                    <li class="nav-item">
+                        @Html.ActionLink("Jobs", "Index", "AlumniJobPostings", new { area = "" }, new { @class = "nav-link" })
+                    </li>
+
+
+                    <li class="nav-item">
+                        @Html.ActionLink("Alumni", "Index", "Alumni", new { area = "" }, new { @class = "nav-link" })
+                    </li>
+
+                    <li class="nav-item">
+                        @Html.ActionLink("Students", "Index", "Students", new { area = "" }, new { @class = "nav-link" })
+                    </li>
+
+                    <li class="nav-item">
+                        @Html.ActionLink("Contact", "Contact", "Home", new { area = "" }, new { @class = "nav-link" })
+                    </li>
+
+                    <li class="nav-item">
+                        @Html.ActionLink("Report", "Create", "Reports", new { area = "" }, new { @class = "nav-link" })
+                    </li>
+
+
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <li class="nav-item admin-only-item">
+                            @Html.ActionLink("Admins", "Index", "Admins", new { area = "" }, new { @class = "nav-link" })
+                        </li>
+                    }
+                </ul>
+
+                <form class="d-flex ms-3 me-auto" action="@Url.Action("GlobalSearch", "Search")" method="get">
+                    <input class="form-control me-2" type="search" name="keyword"
+                           placeholder="search for everything..." aria-label="Search" required>
+                    <button class="btn btn-outline-light" type="submit">
+                        Search
+                        <i class="fas fa-search"></i>
+                    </button>
+                </form>
+
+                @Html.Partial("_LoginPartial")
+            </div>
+        </div>
+    </nav>
+
+    @RenderBody()
+
+
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4 mb-4 mb-lg-0">
+                    <h5 class="footer-title">Regarding the alumni social platform</h5>
+                    <p>Connect alumni and create the future. Provide a professional communication platform for alumni and students, promoting career development and knowledge sharing.</p>
+                    <div class="social-icons">
+                        <a href="#" class="social-icon"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-4 mb-4 mb-md-0">
+                    <h5 class="footer-title">Quick Links</h5>
+                    <div class="footer-links">
+                        <a href="@Url.Action("Index", "Home")">Index</a>
+                        <a href="@Url.Action("Index", "Events")">Events</a>
+                        <a href="@Url.Action("Index", "AlumniJobPostings")">Job Posting</a>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-4 mb-4 mb-md-0">
+                    <h5 class="footer-title">Quick Links</h5>
+                    <div class="footer-links">
+                        <a href="@Url.Action("Index", "Students")">Students</a>
+                        <a href="@Url.Action("Index", "Alumni")">Alumni</a>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-4">
+                    <h5 class="footer-title">Contact Us</h5>
+                    <div class="footer-links">
+                        <p><i class="fas fa-map-marker-alt me-2"></i> No. 123, University Road</p>
+                        <p><i class="fas fa-phone me-2"></i> 456-7890</p>
+                        <p><i class="fas fa-envelope me-2"></i> MasseyUniversity@massey.ac.nz</p>
+                    </div>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>&copy; 2025 Alumni social platform. All rights reserved..</p>
+            </div>
+        </div>
+    </footer>
+
+    @Scripts.Render("~/bundles/jquery")
+    @Scripts.Render("~/bundles/bootstrap")
+    @RenderSection("scripts", required: false)
+
+</body>
+</html>

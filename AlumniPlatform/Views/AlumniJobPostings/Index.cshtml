@@ -1,0 +1,312 @@
+﻿@model IEnumerable<AlumniPlatform.Models.AlumniJobPosting>
+
+@{
+    ViewBag.Title = "Career Opportunities";
+    bool isAdmin = ViewBag.IsAdmin != null ? (bool)ViewBag.IsAdmin : false;
+    bool isStudent = ViewBag.isStudent != null ? (bool)ViewBag.isStudent : false;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Career Opportunities - Alumni Platform</title>
+    <link href="~/Content/events-style.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/jobs-style.css" rel="stylesheet" />
+</head>
+<body>
+    <!-- Top banner area -->
+    <div class="banner">
+        <div class="container">
+            <div class="banner-content text-center">
+                <h1 class="platform-name"><i class="fas fa-graduation-cap me-2"></i>Alumni Networking Platform</h1>
+                <p class="platform-tagline">Connect with alumni and create a better future together.</p>
+
+                <div class="row justify-content-center">
+                    <div class="col-lg-8">
+                        <h2 class="mb-4">Career Opportunities</h2>
+                        <p class="lead mb-4">Discover job opportunities shared by our alumni community.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="page-tabs">
+            <button class="page-tab active" data-tab="jobs">All Job Postings</button>
+            @if (!isStudent)
+            {
+                <a href="@Url.Action("Create", "AlumniJobPostings")" class="btn-create-event" style="margin-left: auto;">
+                    <i class="fas fa-plus-circle me-1"></i> Post a Job
+                </a>
+            }
+
+        </div>
+
+        <div id="jobs-tab" class="tab-content active">
+            <div class="filter-section">
+                <div class="filter-row">
+                    <div class="filter-group">
+                        <label for="industry-filter"><i class="fas fa-industry"></i> Industry</label>
+                        <select id="industry-filter" class="filter-select">
+                            <option value="">All Industries</option>
+                            @if (ViewBag.Industries != null)
+                            {
+                                foreach (var item in (SelectList)ViewBag.Industries)
+                                {
+                                    <option value="@item.Value" selected="@item.Selected">@item.Text</option>
+                                }
+                            }
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label for="job-type-filter"><i class="fas fa-briefcase"></i> Job Type</label>
+                        <select id="job-type-filter" class="filter-select">
+                            <option value="">All Types</option>
+                            @if (ViewBag.JobTypes != null)
+                            {
+                                foreach (var item in (SelectList)ViewBag.JobTypes)
+                                {
+                                    <option value="@item.Value" selected="@item.Selected">@item.Text</option>
+                                }
+                            }
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label for="date-filter"><i class="fas fa-calendar"></i> Posted Date</label>
+                        <select id="date-filter" class="filter-select">
+                            <option value="">Any Time</option>
+                            <option value="7" @(ViewBag.DaysFilter == 7 ? "selected" : "")>Past Week</option>
+                            <option value="30" @(ViewBag.DaysFilter == 30 ? "selected" : "")>Past Month</option>
+                            <option value="90" @(ViewBag.DaysFilter == 90 ? "selected" : "")>Past 3 Months</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <label>&nbsp;</label>
+                    <div class="filter-buttons">
+                        <button type="submit" class="btn-apply-filter">
+                            <i class="fas fa-filter"></i> Apply Filters
+                        </button>
+                        <a href="@Url.Action("Index")" class="btn-reset-filter" style="display: flex; justify-content: center; align-items: center;">
+                            <i class="fas fa-redo"></i> Reset
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="jobs-container">
+            <div class="jobs-list">
+                @foreach (var item in Model)
+                {
+                    <div class="job-card" data-job-id="@item.Id"
+                         data-title="@item.Title"
+                         data-company="@item.CompanyName"
+                         data-industry="@item.Industry"
+                         data-date="@item.PostedDate.ToString("MMM dd, yyyy")"
+                         data-salary="@item.Salary"
+                         data-type="@item.Type"
+                         data-description="@item.JobDescription"
+                         data-alumni-id="@item.AlumniId"
+                         data-position="@item.Position">
+                        <div class="job-title">@item.Title</div>
+                        <div class="job-company">@item.CompanyName</div>
+                        <div class="job-position">@item.Position</div>
+
+                        <div class="job-meta">
+                            <div class="job-meta-item">
+                                <i class="fas fa-industry"></i>
+                                <span>@item.Industry</span>
+                            </div>
+                            <div class="job-meta-item">
+                                <i class="fas fa-clock"></i>
+                                <span>@item.PostedDate.ToString("MMM dd, yyyy")</span>
+                            </div>
+                            <div class="job-meta-item">
+                                <i class="fas fa-dollar-sign"></i>
+                                <span>@item.Salary</span>
+                            </div>
+                            <div class="job-meta-item">
+                                <i class="fas fa-briefcase"></i>
+                                <span>@item.Type</span>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div class="job-detail">
+                <div class="no-job-selected" style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; text-align: center;">
+                    <i class="fas fa-briefcase" style="font-size: 3rem; margin-bottom: 15px; opacity: 0.5;"></i>
+                    <h3>Select a job to view details</h3>
+                    <p>Click on a job posting from the list to see more information</p>
+                </div>
+
+                <div id="job-detail-content" style="display: none; flex-direction: column; height: 100%;">
+                    <div style="flex: 1; overflow-y: auto; padding-bottom: 20px;">
+                        <div class="job-detail-header">
+                            <h2 id="detail-title"></h2>
+                            <h3 id="detail-company" class="job-company"></h3>
+                            <div class="job-position" id="detail-position"></div>
+
+                            <div class="job-meta">
+                                <div class="job-meta-item">
+                                    <i class="fas fa-industry"></i>
+                                    <span id="detail-industry"></span>
+                                </div>
+                                <div class="job-meta-item">
+                                    <i class="fas fa-clock"></i>
+                                    <span id="detail-date"></span>
+                                </div>
+                                <div class="job-meta-item">
+                                    <i class="fas fa-dollar-sign"></i>
+                                    <span id="detail-salary"></span>
+                                </div>
+                                <div class="job-meta-item">
+                                    <i class="fas fa-briefcase"></i>
+                                    <span id="detail-type"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="job-description" style="max-height: none; overflow-y: visible; white-space: normal; word-wrap: break-word;">
+                            <h4>Job Description</h4>
+                            <p id="detail-description" style="white-space: pre-line; line-height: 1.6;"></p>
+                        </div>
+                    </div>
+
+                    <div class="employer-info" style="margin-top: auto; border-top: 1px solid #eee; padding-top: 20px;">
+                        <div id="employer-avatar-container">
+                            <img id="employer-avatar" src="~/Content/images/default-avatar.png" alt="Employer" class="employer-avatar">
+                        </div>
+                        <div class="employer-details">
+                            <h5 id="employer-name">Loading...</h5>
+                            <p id="employer-position" class="text-muted"></p>
+                            <p id="employer-contact">
+                                <i class="fas fa-envelope"></i> <span id="employer-email"></span>
+                            </p>
+                            <p id="employer-phone">
+                                <i class="fas fa-phone"></i> <span id="employer-phone-number"></span>
+                            </p>
+                        </div>
+                        @if (isAdmin)
+                        {
+                            <div class="event-actions" style="margin-top: 15px;">
+                                <a href="#" class="btn-edit-job" id="edit-btn">
+                                    <i class="fas fa-edit"></i> Edit
+                                </a>
+                                <a href="#" class="btn-delete-job" id="delete-btn">
+                                    <i class="fas fa-trash"></i> Delete
+                                </a>
+                            </div>
+                        }
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+    // Click on job card to display details
+    document.querySelectorAll('.job-card').forEach(card => {
+        card.addEventListener('click', function () {
+            // Remove previous selection style
+            document.querySelectorAll('.job-card').forEach(c => c.classList.remove('selected'));
+            this.classList.add('selected');
+
+            // Show detail content, hide placeholder
+            document.querySelector('.no-job-selected').style.display = 'none';
+            document.getElementById('job-detail-content').style.display = 'flex';
+
+            loadJobDetails(this);
+        });
+    });
+
+    // Load job details
+    function loadJobDetails(cardElement) {
+        const jobId = cardElement.getAttribute('data-job-id');
+        const alumniId = cardElement.getAttribute('data-alumni-id');
+
+        document.getElementById('detail-title').textContent = cardElement.getAttribute('data-title');
+        document.getElementById('detail-company').textContent = cardElement.getAttribute('data-company');
+        document.getElementById('detail-position').textContent = cardElement.getAttribute('data-position');
+        document.getElementById('detail-industry').textContent = cardElement.getAttribute('data-industry');
+        document.getElementById('detail-date').textContent = 'Posted: ' + cardElement.getAttribute('data-date');
+        document.getElementById('detail-salary').textContent = cardElement.getAttribute('data-salary');
+        document.getElementById('detail-type').textContent = cardElement.getAttribute('data-type');
+        document.getElementById('detail-description').textContent = cardElement.getAttribute('data-description');
+        if (document.getElementById('edit-btn')) {
+              document.getElementById('edit-btn').href = '@Url.Action("Edit", "AlumniJobPostings")/' + jobId;
+        document.getElementById('delete-btn').href = '@Url.Action("Delete", "AlumniJobPostings")/' + jobId;
+        }
+
+
+        loadEmployerInfo(alumniId);
+    }
+
+    // Load employer information
+    function loadEmployerInfo(alumniId) {
+        $.ajax({
+            url: '@Url.Action("GetAlumniInfo", "AlumniJobPostings")',
+            type: 'GET',
+            data: { id: alumniId },
+            success: function(data) {
+                if (data.success) {
+                    document.getElementById('employer-name').textContent = data.alumni.name;
+                    document.getElementById('employer-email').textContent = data.alumni.email;
+                    document.getElementById('employer-phone-number').textContent = data.alumni.phone || 'Not provided';
+
+                    if (data.alumni.avatar) {
+                        document.getElementById('employer-avatar').src = data.alumni.avatar;
+                    }
+                } else {
+                    document.getElementById('employer-name').textContent = 'Alumni Information Not Available';
+                }
+            },
+            error: function() {
+                document.getElementById('employer-name').textContent = 'Error loading alumni information';
+            }
+        });
+    }
+
+    // Reset filter functionality
+    document.querySelector('.btn-reset-filter').addEventListener('click', function() {
+        document.getElementById('industry-filter').value = '';
+        document.getElementById('job-type-filter').value = '';
+        document.getElementById('date-filter').value = '';
+        document.getElementById('salary-filter').value = '';
+
+        console.log('Filters reset');
+    });
+
+    // Apply filter functionality
+    document.querySelector('.btn-apply-filter').addEventListener('click', function() {
+        var industry = document.getElementById('industry-filter').value;
+        var type = document.getElementById('job-type-filter').value;
+        var days = document.getElementById('date-filter').value;
+
+        var url = '@Url.Action("Index", "AlumniJobPostings")';
+        var params = [];
+
+        if (industry) params.push('industryFilter=' + encodeURIComponent(industry));
+        if (type) params.push('typeFilter=' + encodeURIComponent(type));
+        if (days && !isNaN(parseInt(days))) params.push('daysFilter=' + parseInt(days));
+
+        if (params.length > 0) url += '?' + params.join('&');
+        window.location.href = url;
+    });
+    </script>
+</body>
+</html>
+
+</body>
+</html>
